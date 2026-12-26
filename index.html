@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Little Good Choices - The Mystery of the Missing Colours</title>
+<!-- load the web fonts after first paint so the page never blocks on network -->
+<script>window.addEventListener('load', function () {
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap';
+  document.head.appendChild(l); // falls back to Comic Sans MS when offline
+});</script>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <header class="app-header">
+    <div class="brand"><span class="brand-sun">☀️</span> Little Good Choices</div>
+    <div class="header-controls">
+      <button id="btn-stars" class="pill-btn" title="My value stars">🏆 <span id="stars-count">0</span>/8</button>
+      <button id="btn-mute" class="pill-btn" title="Mute / unmute">🔊</button>
+      <button id="btn-autoread" class="pill-btn" title="Auto read-aloud">🎙️ on</button>
+      <button id="btn-howto" class="pill-btn pill-howto">? How to play</button>
+    </div>
+  </header>
+
+  <!-- ============ COVER (blue) ============ -->
+  <section id="screen-cover" class="screen">
+    <div class="panel panel-cover">
+      <div class="cover-left">
+        <h1 class="story-title">The Mystery of the<br />Missing Colours</h1>
+        <p class="panel-desc">A rainy-day adventure in Rainbowville - where your choices teach kindness, teamwork and caring for nature.</p>
+        <button id="btn-start" class="btn btn-primary btn-lg">Start reading →</button>
+
+        <div class="cast-row">
+          <div class="cast-chip"><img src="assets/img/CHARACTER/MIA-NORMAL.png" alt="Mia" /><div><b>Mia</b><span>brave &amp; kind</span></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/LEO-NORMAL.png" alt="Leo" /><div><b>Leo</b><span>sharp observer</span></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/PIP-SMILE.png" alt="Pip" /><div><b>Pip</b><span>tiny forest friend</span></div></div>
+        </div>
+      </div>
+      <div class="cover-right">
+        <img id="cover-img" src="assets/img/PAGE/page01.jpg" alt="Cover illustration" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STORY (green) ============ -->
+  <section id="screen-story" class="screen hidden">
+    <div class="panel panel-story">
+      <div class="screen-top">
+        <div class="screen-head">
+          <h2 class="screen-title" id="story-title">Title of the chapter!</h2>
+          <p class="panel-desc" id="story-desc"></p>
+        </div>
+        <div class="chapter-chip"><span id="chapter-label">Chapter 1 of 6</span><div class="chapter-dots" id="chapter-dots"></div></div>
+      </div>
+      <div class="screen-body">
+        <div class="illu-box">
+          <img id="story-img" src="" alt="Chapter illustration" />
+        </div>
+        <div class="card">
+          <button id="btn-readto" class="chip-btn">🔊 Read to me</button>
+          <p class="card-story" id="story-text"></p>
+          <div class="card-actions">
+            <button id="btn-story-back" class="btn btn-soft">← Back</button>
+            <button id="btn-story-next" class="btn btn-primary">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUESTION (yellow) ============ -->
+  <section id="screen-question" class="screen hidden">
+    <div class="panel panel-question">
+      <div class="screen-top">
+        <div class="screen-head">
+          <h2 class="screen-title" id="q-title">Title of the chapter!</h2>
+          <p class="panel-desc" id="q-desc"></p>
+        </div>
+        <div class="chapter-chip"><span id="q-chapter-label">Chapter 2 of 6</span><div class="chapter-dots" id="q-chapter-dots"></div></div>
+      </div>
+      <div class="screen-body">
+        <div class="illu-box">
+          <img id="q-img" src="" alt="Scene illustration" />
+        </div>
+        <div class="card">
+          <div class="q-head">
+            <h3 id="q-question">[Question]</h3>
+            <button id="btn-q-readto" class="chip-btn">🔊 Read to me</button>
+          </div>
+          <div id="q-body"></div>
+          <div class="card-actions">
+            <button id="btn-q-back" class="btn btn-soft">← Back</button>
+            <button id="btn-q-continue" class="btn btn-primary" disabled>Pick one first</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MORAL VALUE (pink) ============ -->
+  <section id="screen-moral" class="screen hidden">
+    <div class="panel panel-moral">
+      <div class="moral-wrap">
+        <h2 class="screen-title moral-title">What did we learn?</h2>
+        <div class="illu-box moral-illu">
+          <img id="moral-img" src="" alt="Celebration illustration" />
+        </div>
+        <p class="moral-text" id="moral-text"></p>
+        <div class="card-actions">
+          <button id="btn-moral-back" class="btn btn-soft">← Back</button>
+          <button id="btn-moral-next" class="btn btn-primary">Read again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINALE ============ -->
+  <section id="screen-finale" class="screen hidden">
+    <div class="panel panel-finale">
+      <div class="certificate">
+        <div class="cert-ribbon">🌈</div>
+        <h2 class="screen-title">Rainbowville Hero!</h2>
+        <p class="cert-sub">You finished The Mystery of the Missing Colours and earned</p>
+        <div class="cert-stars" id="cert-stars"></div>
+        <p class="cert-quote" id="cert-quote"></p>
+        <div class="cert-actions">
+          <button id="btn-replay" class="btn btn-primary">🔁 Read again</button>
+          <button id="btn-home" class="btn btn-soft">🏠 Cover</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal hidden" id="modal-howto">
+    <div class="modal-card">
+      <button class="modal-x" data-close="modal-howto">✕</button>
+      <h3>How to play</h3>
+      <ol>
+        <li><b>Read</b> each page - press <b>Read to me</b> to listen!</li>
+        <li>When you reach a <b>question</b>, choose what the heroes should do.</li>
+        <li>Good choices earn <b>value stars</b> 🏆 - kindness, teamwork, empathy and more.</li>
+        <li>If you pick the wrong one, that's okay - you can always <b>try again</b>.</li>
+      </ol>
+      <button class="btn btn-primary" data-close="modal-howto">Let's go!</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-stars">
+    <div class="modal-card">
+      <button class="modal-x" data-close="modal-stars">✕</button>
+      <h3>My value stars</h3>
+      <p class="panel-desc">Every good choice earns a star!</p>
+      <div class="stars-grid" id="stars-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="confetti-layer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</div>
+</body>
+</html>
