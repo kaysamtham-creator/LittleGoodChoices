@@ -259,7 +259,9 @@ function showMoral(chapter) {
   const lastPage = PAGE(App.PAGE_LAST[chapter]);
   show('moral');
   $('moral-img').src = lastPage.img;
-  $('moral-text').textContent = '"' + ch.moral + '"';
+ // some chapters intentionally have no on-screen moral text - hide the box, the voice still speaks
+ if (ch.moral) { $('moral-text').textContent = '"' + ch.moral + '"'; $('moral-text').style.display = ''; }
+ else { $('moral-text').textContent = ''; $('moral-text').style.display = 'none'; }
   $('btn-moral-next').textContent = chapter < 6 ? 'Keep reading →' : 'See my certificate →';
   Sound.playBgm(ch.bgm);
   Sound.stopLines();
@@ -270,7 +272,7 @@ function showMoral(chapter) {
   if (App.autoRead && moral.length) Sound.playLines([PRAISE].concat(moral), null, 0, 600);
   else Sound.sfx(PRAISE);
   // fallback: chapter 4 has no recorded moral voice - read the moral text with browser TTS
-  if (moral.length === 0 && App.autoRead && !Sound.isMuted() && 'speechSynthesis' in window) {
+  if (moral.length === 0 && ch.moral && App.autoRead && !Sound.isMuted() && 'speechSynthesis' in window) {
     setTimeout(() => {
       if (ttsGen !== genAtSchedule) return;
       try {
