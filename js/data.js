@@ -23,7 +23,7 @@ const CHAPTERS = [
   {n:1,title:'The Problem',desc:'Rainbowville is turning grey...',moral:'Appreciate the beauty of things around us - and be willing to help others.',bgm:B(1,'Page02_01_BGM_Plot1_Rainbowville_Mystery_LOOP.mp3')},
  {n:2,title:'The Adventure Begins',desc:'Kindness and teamwork open the way.',moral:'Courage and curiosity - be brave, and be kind.',bgm:B(2,'Page04_01_BGM_Plot2_Whispering_Forest_LOOP.mp3')},
   {n:3,title:'Discovering the Clues',desc:'Look closely, listen carefully, care for nature.',moral:'Listen carefully to others, observe well, and take care of nature.',bgm:B(3,'Page07_01_BGM_Plot3_Discovering_Clues_LOOP.mp3')},
-  {n:4,title:'Choose Your Adventure',desc:'Your choice, your path, your puzzle.',moral:'Stay persistent and think carefully - clever choices open secret doors.',bgm:B(4,'Page10_01_BGM_Plot4_Interactive_Exploration_LOOP.mp3')},
+  {n:4,title:'Choose Your Adventure',desc:'Your choice, your path, your puzzle.',moral:'What did we learn? Stay persistent, think carefully - clever choices open secret doors!',bgm:B(4,'Page10_01_BGM_Plot4_Interactive_Exploration_LOOP.mp3')},
  {n:5,title:'The Truth Revealed',desc:'Why did Lumi take the crystal?',moral:'Responsibility, forgiveness and accountability.',bgm:B(5,'Page12_01_BGM_Plot5_Truth_Revealed_LOOP.mp3')},
  {n:6,title:'The Happy Ending',desc:'Colours return to Rainbowville.',moral:'A beautiful world is not created by colours alone, but by kindness, teamwork and caring hearts.',bgm:B(6,'Page15_01_BGM_Plot6_Happy_Ending_LOOP.mp3')}
 ];
@@ -152,7 +152,7 @@ const MORAL_LINES = {
  1:[V(1,'Page02_06_VOICE_Narrator_Moral_Appreciate_Beauty.mp3'),V(1,'Page03_06_VOICE_Narrator_Moral_Responsibility.mp3')],
  2:[V(2,'Page04_04_VOICE_Narrator_Moral_Courage.mp3')],
  3:[V(3,'Page07_05_VOICE_Narrator_Moral_Listen_Carefully.mp3')],
- 4:[],
+ 4:[V(4,'Page14_06_VOICE_Narrator_What_Did_We_Learn.mp3')],
  5:[V(5,'Page14_05_VOICE_Narrator_Moral_Forgiveness.mp3')],
  6:[V(6,'Page15_04_VOICE_Narrator_Moral_Unity.mp3'),V(6,'Page16_04_VOICE_Narrator_Final_Moral_Message.mp3')]
 };
