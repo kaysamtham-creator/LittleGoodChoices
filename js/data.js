@@ -152,7 +152,7 @@ const MORAL_LINES = {
  1:[V(1,'Page02_06_VOICE_Narrator_Moral_Appreciate_Beauty.mp3'),V(1,'Page03_06_VOICE_Narrator_Moral_Responsibility.mp3')],
  2:[V(2,'Page04_04_VOICE_Narrator_Moral_Courage.mp3')],
  3:[V(3,'Page07_05_VOICE_Narrator_Moral_Listen_Carefully.mp3')],
- 4:[V(4,'Page14_06_VOICE_Narrator_What_Did_We_Learn.mp3')],
+ 4:[V(4,'Page11_06_VOICE_Narrator_What_Did_We_Learn.mp3')],
  5:[V(5,'Page14_05_VOICE_Narrator_Moral_Forgiveness.mp3')],
  6:[V(6,'Page15_04_VOICE_Narrator_Moral_Unity.mp3'),V(6,'Page16_04_VOICE_Narrator_Final_Moral_Message.mp3')]
 };
