@@ -18,11 +18,11 @@ const $ = id => document.getElementById(id);
 const PRAISE = UV('UI_16_VOICE_Narrator_Great_Job.mp3');
 const RETRY = UV('UI_15_VOICE_Narrator_Try_Again.mp3');
 const START_CUE = UV('UI_14_VOICE_Narrator_Tap_Start.mp3');
+ let ttsGen = 0;
+ function stopTTS() { ttsGen++; try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
 function show(screen) {
 stopTTS(); // stop any browser TTS moral before switching screens
   ['cover','story','question','moral','finale'].forEach(s => $('screen-' + s).classList.toggle('hidden', s !== screen));
-let ttsGen = 0;
-function stopTTS() { ttsGen++; try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
 }
 function renderDots(el, chapter) {
