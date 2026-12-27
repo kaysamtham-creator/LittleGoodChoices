@@ -21,31 +21,35 @@ const VALUES = {
 
 const CHAPTERS = [
   {n:1,title:'The Problem',desc:'Rainbowville is turning grey...',moral:'Appreciate the beauty of things around us - and be willing to help others.',bgm:B(1,'Page02_01_BGM_Plot1_Rainbowville_Mystery_LOOP.mp3')},
-  {n:2,title:'The Adventure Begins',desc:'Kindness and teamwork open the way.',moral:'Be brave, be kind, and work together - teamwork makes hard things easy.',bgm:B(2,'Page04_01_BGM_Plot2_Whispering_Forest_LOOP.mp3')},
+ {n:2,title:'The Adventure Begins',desc:'Kindness and teamwork open the way.',moral:'Courage and curiosity - be brave, and be kind.',bgm:B(2,'Page04_01_BGM_Plot2_Whispering_Forest_LOOP.mp3')},
   {n:3,title:'Discovering the Clues',desc:'Look closely, listen carefully, care for nature.',moral:'Listen carefully to others, observe well, and take care of nature.',bgm:B(3,'Page07_01_BGM_Plot3_Discovering_Clues_LOOP.mp3')},
   {n:4,title:'Choose Your Adventure',desc:'Your choice, your path, your puzzle.',moral:'Stay persistent and think carefully - clever choices open secret doors.',bgm:B(4,'Page10_01_BGM_Plot4_Interactive_Exploration_LOOP.mp3')},
-  {n:5,title:'The Truth Revealed',desc:'Why did Lumi take the crystal?',moral:'Listen to understand others, forgive, and keep your promises.',bgm:B(5,'Page12_01_BGM_Plot5_Truth_Revealed_LOOP.mp3')},
-  {n:6,title:'The Happy Ending',desc:'Colours return to Rainbowville.',moral:'A beautiful world is not made by colours alone - but by kindness, teamwork and caring hearts.',bgm:B(6,'Page15_01_BGM_Plot6_Happy_Ending_LOOP.mp3')}
+ {n:5,title:'The Truth Revealed',desc:'Why did Lumi take the crystal?',moral:'Responsibility, forgiveness and accountability.',bgm:B(5,'Page12_01_BGM_Plot5_Truth_Revealed_LOOP.mp3')},
+ {n:6,title:'The Happy Ending',desc:'Colours return to Rainbowville.',moral:'A beautiful world is not created by colours alone, but by kindness, teamwork and caring hearts.',bgm:B(6,'Page15_01_BGM_Plot6_Happy_Ending_LOOP.mp3')}
 ];
 const COVER_BGM = B(1,'Page01_01_BGM_Cover_Main_Theme_LOOP.mp3');
 
 const PAGES = [
 {n:1,chapter:1,kind:'story',title:'The Comic Cover',
  text:'Rainbowville is the most colourful village in the world - until one day the colours start to fade. Mia, Leo and their tiny friend Pip are about to go on a big adventure.',
+ /* on-screen text mirrors the storyline script so it matches the audio */
  img:IMG(1),sprites:[{c:'MIA',p:'NORMAL',x:40,y:66,w:17},{c:'LEO',p:'NORMAL',x:53,y:68,w:17},{c:'PIP',p:'SMILE',x:77,y:82,w:13}],
  sfx:[S(1,'Page01_02_SFX_Cover_Magic_Sparkle.mp3')],lines:[V(1,'Page01_03_VOICE_Narrator_Title_Intro.mp3')]},
 {n:2,chapter:1,kind:'story',title:'The Disappearance',
- text:'The flowers, the trees, even the houses were turning grey! Mia noticed first. "Why is everything turning grey?" she asked. "Something must have happened to the Rainbow Crystal!" said Leo.',
+ text:'Mia and Leo discovered that the flowers, the trees and the buildings were all losing their colours! "Why is everything turning grey?" asked Mia. "Something must have happened to the Rainbow Crystal!" said Leo.',
+ /* mirrors the storyline: what the children discover, their lines, the moral */
  img:IMG(2),sprites:[{c:'MIA',p:'SAD',x:14,y:58,w:19},{c:'LEO',p:'SAD',x:28,y:60,w:19}],
  sfx:[S(1,'Page02_02_SFX_Colours_Turning_Grey.mp3')],
  lines:[V(1,'Page02_03_VOICE_Narrator_Village_Turns_Grey.mp3'),V(1,'Page02_04_VOICE_Mia_Why_Turning_Grey.mp3'),V(1,'Page02_05_VOICE_Leo_Rainbow_Crystal.mp3')]},
 {n:3,chapter:1,kind:'story',title:'The Missing Crystal',
- text:'The mayor rushed to the square: "The Rainbow Crystal has disappeared!" Mia volunteered to investigate, and Leo found mysterious footprints leading into the grey forest.',
+ text:'The mayor explained that the Rainbow Crystal had disappeared, and asked the children for help. Mia volunteered to investigate, and together they discovered mysterious footprints leading to the forest.',
+ /* mirrors the storyline: mayor explains, asks for help, Mia volunteers, footprints found */
  img:IMG(3),sprites:[{c:'MIA',p:'SUGGEST',x:40,y:72,w:15},{c:'LEO',p:'NOTICE',x:52,y:74,w:15},{c:'PIP',p:'SMILE',x:63,y:80,w:12},{c:'MAYOR',p:'NORMAL',x:79,y:60,w:17}],
  sfx:[S(1,'Page03_01_SFX_Mysterious_Footprints.mp3')],
  lines:[V(1,'Page03_02_VOICE_Narrator_Mayor_News.mp3'),V(1,'Page03_03_VOICE_Mayor_Asks_For_Help.mp3'),V(1,'Page03_04_VOICE_Mia_Volunteers.mp3'),V(1,'Page03_05_VOICE_Leo_Finds_Footprints.mp3')]},
 {n:4,chapter:2,kind:'story',title:'The Whispering Forest',
- text:'Following the footprints, the children stepped into the Whispering Forest. It was quiet... and a little scary. But then they met Pip, a tiny magical creature.',
+ text:'Following the footprints, the children stepped into the Whispering Forest. They heard strange noises and felt a little frightened. But then they encountered Pip, a tiny magical creature!',
+ /* mirrors the storyline: follow footprints, hear strange noises, fear, meet Pip */
  img:IMG(4),sprites:[{c:'MIA',p:'NORMAL',x:27,y:60,w:16},{c:'LEO',p:'NORMAL',x:38,y:64,w:16},{c:'PIP',p:'SMILE',x:80,y:78,w:13}],
  sfx:[S(2,'Page04_02_SFX_Forest_Wind_And_Twig_Snap.mp3')],
  sfxLine:0, // forest ambience SFX plays when the narrator line 0 starts ('Following the footprints...'), not on page turn
@@ -91,6 +95,7 @@ const PAGES = [
   {letter:'C',label:'A talking fish',wrong:true,lines:[V(3,'Page09_04_VOICE_Narrator_Q4_Guess_Mystery.mp3')]}]},
 {n:10,chapter:4,kind:'branch',title:'Choose Your Path',
  question:'The paths split at a crossroads. Which path should the children take?',
+ /* mirrors the storyline: crossroads, two paths */
  img:IMG(10),sprites:[{c:'MIA',p:'NORMAL',x:38,y:66,w:14},{c:'LEO',p:'NORMAL',x:50,y:68,w:14},{c:'PIP',p:'SMILE',x:62,y:76,w:12}],
  intro:[V(4,'Page10_03_VOICE_Narrator_Crossroads.mp3'),V(4,'Page10_04_VOICE_Narrator_Q5_Choose_Path.mp3')],
  sfx:[S(4,'Page10_02_SFX_Crossroads_Fork_Shimmer.mp3')],
@@ -98,7 +103,8 @@ const PAGES = [
   {letter:'A',label:'Path A - follow the glowing lights into a cave',branch:true,value:'explorer',lines:[V(4,'Page10_05_VOICE_Narrator_PathA_Glowing_Cave.mp3')]},
   {letter:'B',label:'Path B - follow the footprints to a hidden garden',branch:true,value:'explorer',lines:[V(4,'Page10_06_VOICE_Narrator_PathB_Hidden_Garden.mp3')]}]},
 {n:11,chapter:4,kind:'puzzle',title:'The Colour Puzzle',
- question:'Arrange the crystals: Red, Blue, Red, Blue ... what colour comes next?',
+ question:'A magical puzzle! Arrange the crystals in the correct sequence: Red, Blue, Red, Blue... what colour comes next? Solving it will open a secret passage!',
+ /* mirrors the storyline: magical puzzle, sequence, secret passage, forest message */
  img:IMG(11),sprites:[{c:'MIA',p:'TALK',x:38,y:64,w:14},{c:'LEO',p:'TALK',x:50,y:66,w:14},{c:'PIP',p:'SMILE',x:62,y:74,w:12}],
  intro:[V(4,'Page11_03_VOICE_Narrator_Colour_Puzzle_Intro.mp3'),V(4,'Page11_04_VOICE_Narrator_Q6_Colour_Sequence.mp3')],
  puzzle:{seq:['red','blue','red','blue'],answer:'red',tapSfx:S(4,'Page11_01_SFX_Crystal_Tile_Tap.mp3'),
@@ -106,12 +112,12 @@ const PAGES = [
   winLines:[V(4,'Page11_05_VOICE_Narrator_Q6_Correct_Door_Opens.mp3')],value:'perseverance'},
  palette:['red','yellow','green']},
 {n:12,chapter:5,kind:'story',title:'The Big Discovery',
- text:'Behind the secret door, the children discovered Lumi - a small spirit - holding the Rainbow Crystal. Mia bravely asked why. Lumi looked very, very frightened.',
+ text:'Behind the secret door, the children discovered Lumi holding the Rainbow Crystal. Mia bravely confronted her and asked why she had taken it. Lumi became very, very frightened.',
  img:IMG(12),sprites:[{c:'LEO',p:'NOTICE',x:19,y:64,w:15},{c:'MIA',p:'TALK',x:33,y:64,w:15},{c:'LUMI',p:'NORMAL',x:86,y:60,w:15}],
  sfx:[S(5,'Page12_02_SFX_Crystal_Glow_Startled_Flutter.mp3')],
  lines:[V(5,'Page12_03_VOICE_Narrator_Discovering_Lumi.mp3'),V(5,'Page12_04_VOICE_Mia_Confronts_Lumi.mp3'),V(5,'Page12_05_VOICE_Narrator_Lumi_Frightened.mp3')]},
 {n:13,chapter:5,kind:'question',title:"Lumi's Story",
- question:'Lumi says the village forgot the forest, and she felt lonely. What should the children do?',
+ question:'Lumi explains why she took the crystal: the villagers neglected the forest, nobody appreciated the trees, flowers and animals, and she felt lonely and forgotten. What should the children do?',
  img:IMG(13),sprites:[{c:'LEO',p:'NORMAL',x:19,y:64,w:15},{c:'MIA',p:'NOTICE',x:33,y:62,w:15},{c:'LUMI',p:'TALK',x:86,y:60,w:15}],
  intro:[V(5,'Page13_01_VOICE_Lumi_Lonely_Story.mp3'),V(5,'Page13_02_VOICE_Narrator_Q7_Understanding_Others.mp3')],
  options:[
@@ -120,17 +126,17 @@ const PAGES = [
   {letter:'B',label:'Blame her right away',wrong:true,poses:{LUMI:'TALK',MIA:'SAD'}},
   {letter:'C',label:'Leave without listening',wrong:true,poses:{LUMI:'TALK',MIA:'SAD'}}]},
 {n:14,chapter:5,kind:'story',title:'A Promise to Change',
- text:'The children promised to organise a forest-cleaning day, together with the whole village. Lumi slowly held out the crystal. Everyone promised to care for the forest.',
+ text:'The children proposed a solution and promised to organise a forest-cleaning day. Lumi realised that taking the crystal was wrong, and agreed to return it. Everyone promised to care for the forest.',
  img:IMG(14),sprites:[{c:'LEO',p:'SMILE',x:19,y:64,w:15},{c:'MIA',p:'SUGGEST',x:33,y:64,w:15},{c:'LUMI',p:'RETURN',x:86,y:58,w:15}],
  sfx:[S(5,'Page14_01_SFX_Promise_Warm_Chime.mp3')],
  lines:[V(5,'Page14_02_VOICE_Narrator_Propose_Solution.mp3'),V(5,'Page14_03_VOICE_Mia_Promise_Clean_Forest.mp3'),V(5,'Page14_04_VOICE_Lumi_Agrees_To_Return.mp3')]},
 {n:15,chapter:6,kind:'story',title:'Colours Return',
- text:'Lumi returned the Rainbow Crystal, and colours flooded back into the village and the forest like water. Villagers and forest creatures worked together - and Lumi became part of the community.',
+ text:'Lumi returned the Rainbow Crystal, and it restored the colours. Villagers and forest creatures worked together - they cleaned the forest and planted new flowers. Lumi became part of the community.',
  img:IMG(15),sprites:[{c:'LEO',p:'SMILE',x:19,y:64,w:15},{c:'MIA',p:'SMILE',x:33,y:64,w:15},{c:'LUMI',p:'RETURN',x:86,y:60,w:15}],
  sfx:[S(6,'Page15_02_SFX_Rainbow_Crystal_Restore.mp3')],
  lines:[V(6,'Page15_03_VOICE_Narrator_Colours_Return.mp3')]},
 {n:16,chapter:6,kind:'question',title:'A Colourful Tomorrow',
- question:'Everyone celebrates together! What is the most important lesson you learned?',
+ question:'Everyone celebrates together! Mia: "Now we know that every little act of kindness makes a difference!" What is the most important lesson you learned from this story?',
  img:IMG(16),sprites:[{c:'OWL',p:'NORMAL',x:16,y:66,w:13},{c:'LUMI',p:'NORMAL',x:30,y:80,w:14},{c:'MIA',p:'TALK',x:45,y:64,w:14},{c:'PIP',p:'SMILE',x:55,y:82,w:12},{c:'LEO',p:'SMILE',x:62,y:64,w:14},{c:'MAYOR',p:'NORMAL',x:80,y:60,w:16}],
  intro:[V(6,'Page16_02_VOICE_Narrator_Everyone_Celebrates.mp3'),V(6,'Page16_03_VOICE_Mia_Final_Line.mp3'),V(6,'Page16_05_VOICE_Narrator_Q8_Moral_Reflection.mp3')],
  options:[
