@@ -2,7 +2,7 @@
 
 An interactive digital comic for children aged 7 to 12. Readers help Mia, Leo and their tiny forest friend Pip bring the colours back to Rainbowville, and learn about being a good person along the way.
 
-**▶ Read it online: https://littlegoodthings.onrender.com/**
+**▶ Read it online: https://littlegoodchoices.onrender.com**
 
 
 ## The story
