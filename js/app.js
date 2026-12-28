@@ -64,6 +64,46 @@ function putLines(el,ids) {
     el.append(row);
   });
 }
+// Where each speaker stands on each page: how far across the picture, in %.
+const SPOTS = {
+  2:{Mia:16,Leo:34}, 3:{Mia:19,Leo:38,Mayor:65}, 6:{Mia:62,Leo:83,Pip:73},
+  7:{'Wise Owl':82}, 9:{Pip:80}, 12:{Mia:42}, 13:{Lumi:72},
+  14:{Mia:40,Lumi:75}, 16:{Mia:43}
+};
+// Pages where the speaker stands low, so the balloon starts further down (%).
+const BALLOON_TOP = {7:38, 9:40};
+// Everything goes on the picture: narrator lines in a square corner caption,
+// character lines in round speech balloons.
+function balloons(img,textEl,page,ids) {
+  const speech=ids.filter(id=>LINE(id).speaker!=='Narrator');
+  textEl.replaceChildren();
+  const box=$(img).parentElement;
+  if(!box) return;
+  [...box.children].filter(el=>el.className==='balloons').forEach(el=>el.remove());
+  const layer=document.createElement('div');
+  layer.className='balloons';
+  const narration=ids.filter(id=>LINE(id).speaker==='Narrator');
+  if(narration.length) {
+    const caption=document.createElement('div');
+    caption.className='caption';
+    caption.textContent=narration.map(shown).join(' ');
+    layer.append(caption);
+  }
+  speech.forEach((id,i)=>{
+    const line=LINE(id), x=SPOTS[page]?.[line.speaker] ?? 50;
+    const b=document.createElement('div'), name=document.createElement('strong');
+    b.className='balloon';
+    if(!i && BALLOON_TOP[page]) b.style.marginTop='8cqw';
+    // the balloon leans towards its speaker, and the tail points at them
+    const left=Math.min(Math.max(x-37,2),24);
+    b.style.marginLeft=left+'%';
+    b.style.setProperty?.('--tail',Math.min(Math.max((x-left)/74*100,8),92)+'%');
+    name.textContent=line.speaker+': ';
+    b.append(name,document.createTextNode(shown(id)));
+    layer.append(b);
+  });
+  box.append(layer);
+}
 function fitText() {
   document.querySelectorAll('.card-scroll').forEach(el=>{
     let size=1.4;
@@ -129,7 +169,7 @@ function renderStory(p,prefix) {
   show('story'); heading(p,false);
   $('story-img').src=p.img;
   const ids=storyIds(p);
-  putLines($('story-text'),ids);
+  balloons('story-img',$('story-text'),p.n,ids);
   $('story-text').classList.toggle('centred',ids.every(id=>LINE(id).speaker==='Narrator'));
   fitText();
   $('btn-story-next').textContent=moralIds(p.n).length?'What did we learn? →':'Next →';
@@ -141,7 +181,7 @@ function renderStory(p,prefix) {
 function renderQuestion(p,prefix) {
   show('question'); heading(p,true);
   $('q-img').src=p.img;
-  putLines($('q-context'),storyIds(p));
+  balloons('q-img',$('q-context'),p.n,storyIds(p));
   $('q-question').textContent=askText(p.quiz.q);
   $('q-feedback').replaceChildren();
   const body=$('q-body'); body.replaceChildren();
@@ -273,6 +313,8 @@ function showFinale() {
     const s=document.createElement('span'); s.className='cs'+(App.values.has(key)?'':' locked');
     s.title=v.name; s.textContent=v.icon; $('cert-stars').append(s);
   });
+  const name=($('hero-name').value||'').trim();
+  $('cert-title').textContent=name?name+', Rainbowville Hero!':'Rainbowville Hero!';
   $('cert-quote').textContent=LINE(60).line;
   confetti();
 }
@@ -302,6 +344,7 @@ function currentRead() {
 function bindUI() {
   $('cover-cue').textContent=LINE(1).line;
   $('btn-start').onclick=()=>{clickSound();goToPage(1,false,[1]);};
+  $('hero-name').onkeydown=e=>{if(e.key==='Enter') $('btn-start').click();};
   const players=['btn-readto','btn-q-readto','btn-m-readto'].map($);
   players.forEach(b=>b.onclick=currentRead);
   Sound.onState(playing=>players.forEach(b=>{

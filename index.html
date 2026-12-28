@@ -31,6 +31,8 @@
       <div class="cover-left">
         <h1 class="story-title">The Mystery of the<br />Missing Colours</h1>
         <p class="panel-desc" id="cover-cue"></p>
+        <label class="name-label" for="hero-name">Type your name, hero!</label>
+        <input id="hero-name" class="name-input" type="text" maxlength="20" autocomplete="off" placeholder="Your first name" />
         <button id="btn-start" class="btn btn-primary btn-lg">Start Adventure →</button>
 
         <div class="cast-row">
@@ -128,7 +130,7 @@
     <div class="panel panel-finale">
       <div class="certificate">
         <div class="cert-ribbon">🌈</div>
-        <h2 class="screen-title">Rainbowville Hero!</h2>
+        <h2 class="screen-title" id="cert-title">Rainbowville Hero!</h2>
         <p class="cert-sub">You finished The Mystery of the Missing Colours and earned</p>
         <div class="cert-stars" id="cert-stars"></div>
         <p class="cert-quote" id="cert-quote"></p>
