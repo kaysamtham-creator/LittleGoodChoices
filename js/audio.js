@@ -4,6 +4,7 @@ const Sound = (() => {
   let paused = false;         // story voice
   let current = null;         // audio element or utterance now speaking
   let stateListener = () => {};
+  let lineListener = () => {};  // tells the page who is talking
   const notify = () => stateListener(!paused && lineIdx < lineQueue.length);
   let bgmEl = null, bgmFile = null, fadeTimer = null;
   let lineEls = [];           // currently queued voice lines
@@ -94,6 +95,7 @@ const Sound = (() => {
     lineEls = []; lineQueue = []; lineOnAllDone = null;
     sfxTriggers = [];
     paused = false; current = null; lineIdx = 0;
+    lineListener({ end: true });
     notify();
   }
   function playLines(files, onAllDone, startAt = 0, delayMs = 0, triggers) {
@@ -102,6 +104,7 @@ const Sound = (() => {
     sfxTriggers = Array.isArray(triggers) ? triggers : [];
     lineIdx = Math.min(startAt, files.length);
     lineOnAllDone = onAllDone || null;
+    lineListener({ queue: files.map(f => f.id) });
     notify();
     if (delayMs > 0) lineDelayTimer = setTimeout(() => { lineDelayTimer = null; step(); }, delayMs);
     else step();
@@ -110,11 +113,13 @@ const Sound = (() => {
     if (paused) return;
     current = null;
     if (lineIdx >= lineQueue.length) {
+      lineListener({ end: true });
       notify();
       if (lineOnAllDone) { const cb = lineOnAllDone; lineOnAllDone = null; cb(); }
       return;
     }
     const item = lineQueue[lineIdx];
+    lineListener({ id: item.id });
     // fire SFX timed to this line (e.g. footprints when Leo says 'footprints')
     sfxTriggers = sfxTriggers.filter(t => {
       if (t.at === lineIdx) { sfx(t.files); return false; }
@@ -192,6 +197,7 @@ const Sound = (() => {
     return true;
   }
   function onState(fn) { stateListener = fn; }
+  function onLine(fn) { lineListener = fn; }
 
   // --- mute background music only ---
   function setMuted(m) {
@@ -203,6 +209,6 @@ const Sound = (() => {
   }
   function isMuted() { return muted; }
   // stopSfx is exposed for navigation:
-  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, toggle, onState, setMuted, isMuted, hasLines, linesRemaining };
+  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, toggle, onState, onLine, setMuted, isMuted, hasLines, linesRemaining };
 })();
 

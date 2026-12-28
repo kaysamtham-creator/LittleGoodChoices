@@ -64,18 +64,36 @@ function putLines(el,ids) {
     el.append(row);
   });
 }
-// Where each speaker stands on each page: how far across the picture, in %.
-const SPOTS = {
-  2:{Mia:16,Leo:34}, 3:{Mia:19,Leo:38,Mayor:65}, 6:{Mia:62,Leo:83,Pip:73},
-  7:{'Wise Owl':82}, 9:{Pip:80}, 12:{Mia:42}, 13:{Lumi:72},
-  14:{Mia:40,Lumi:75}, 16:{Mia:43}
+// Balloon layout for each page, in % of the picture, in speaking order:
+// [left, top, width, tailTipX, tailTipY]. Change these numbers to move a balloon.
+const BALLOONS = {
+  2:[[2,19,25,14,35],[36,18,30,34,34]],
+  3:[[59,3,39,67,43],[1,21,28,18,47],[31,24,29,37,46]],
+  6:[[31,22,29,60,48],[70,19,28,84,46],[59,77,34,73,70]],
+  7:[[50,29,46,82,75]], 9:[[50,30,45,81,62]], 12:[[45,30,34,45,48]],
+  13:[[53,9,43,72,64]], 14:[[34,3,36,41,34],[70,20,29,76,62]], 16:[[12,25,34,41,52]]
 };
-// Pages where the speaker stands low, so the balloon starts further down (%).
-const BALLOON_TOP = {7:38, 9:40};
+const CAPTION_WIDTH = {3:54,12:62,14:30};
+const SVG='http://www.w3.org/2000/svg';
+// Draws each tail from the edge of its balloon to the speaker.
+function drawTails(layer) {
+  const W=layer.clientWidth, H=layer.clientHeight;
+  [...layer.children].filter(el=>el.tip).forEach(b=>{
+    const L=b.offsetLeft, T=b.offsetTop, w=b.offsetWidth, h=b.offsetHeight;
+    if(!w||!h) return;
+    const tx=b.tip[0]*W/100, ty=b.tip[1]*H/100;
+    // join the tail to the flat part of the bottom (or top) edge, over the border
+    const round=Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius)||0, w/2, h/2);
+    const half=Math.min(Math.max(8,W*.012), (w-2*round)/2);
+    const mid=L+w/2+(tx-L-w/2)*.6;
+    const x=Math.min(Math.max(mid,L+round+half), L+w-round-half);
+    const y=ty>T+h/2 ? T+h-2.5 : T+2.5;
+    b.tail.setAttribute('d',`M${x-half},${y} L${tx},${ty} L${x+half},${y}`);
+  });
+}
 // Everything goes on the picture: narrator lines in a square corner caption,
-// character lines in round speech balloons.
+// character lines in speech balloons beside whoever is talking.
 function balloons(img,textEl,page,ids) {
-  const speech=ids.filter(id=>LINE(id).speaker!=='Narrator');
   textEl.replaceChildren();
   const box=$(img).parentElement;
   if(!box) return;
@@ -86,23 +104,45 @@ function balloons(img,textEl,page,ids) {
   if(narration.length) {
     const caption=document.createElement('div');
     caption.className='caption';
+    caption.style.maxWidth=(CAPTION_WIDTH[page]||55)+'%';
     caption.textContent=narration.map(shown).join(' ');
     layer.append(caption);
   }
-  speech.forEach((id,i)=>{
-    const line=LINE(id), x=SPOTS[page]?.[line.speaker] ?? 50;
+  const tails=document.createElementNS?.(SVG,'svg');
+  tails?.setAttribute('class','tails');
+  ids.filter(id=>LINE(id).speaker!=='Narrator').forEach((id,i)=>{
+    const [x,y,w,tx,ty]=BALLOONS[page]?.[i] ?? [50,20+i*20,40,50,60];
     const b=document.createElement('div'), name=document.createElement('strong');
     b.className='balloon';
-    if(!i && BALLOON_TOP[page]) b.style.marginTop='8cqw';
-    // the balloon leans towards its speaker, and the tail points at them
-    const left=Math.min(Math.max(x-37,2),24);
-    b.style.marginLeft=left+'%';
-    b.style.setProperty?.('--tail',Math.min(Math.max((x-left)/74*100,8),92)+'%');
-    name.textContent=line.speaker+': ';
+    b.lineId=id;
+    b.style.transformOrigin=ty>y?'50% 100%':'50% 0';
+    Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%'});
+    name.textContent=LINE(id).speaker+': ';
     b.append(name,document.createTextNode(shown(id)));
     layer.append(b);
+    if(tails) {
+      b.tip=[tx,ty];
+      b.tail=document.createElementNS(SVG,'path');
+      tails.append(b.tail);
+    }
   });
+  if(tails) layer.append(tails);
   box.append(layer);
+  if(typeof ResizeObserver!=='undefined') {
+    const watch=new ResizeObserver(()=>drawTails(layer));
+    [layer,...layer.children].forEach(el=>watch.observe(el));
+  }
+}
+// Balloons pop up as each character starts talking, and glow while they speak.
+// When the voice ends or stops, every balloon shows.
+function followVoice(event) {
+  document.querySelectorAll?.('.balloons .balloon').forEach(b=>{
+    const set=(name,on)=>{ b.classList.toggle(name,on); b.tail?.classList.toggle(name,on); };
+    if(event.queue) set('waiting',event.queue.includes(b.lineId));
+    if(event.id===b.lineId) set('waiting',false);
+    if(event.end) set('waiting',false);
+    set('talking',event.id===b.lineId);
+  });
 }
 function fitText() {
   document.querySelectorAll('.card-scroll').forEach(el=>{
@@ -347,6 +387,7 @@ function bindUI() {
   $('hero-name').onkeydown=e=>{if(e.key==='Enter') $('btn-start').click();};
   const players=['btn-readto','btn-q-readto','btn-m-readto'].map($);
   players.forEach(b=>b.onclick=currentRead);
+  Sound.onLine?.(followVoice);
   Sound.onState(playing=>players.forEach(b=>{
     b.textContent=playing?'❚❚':'▶';
     b.setAttribute('aria-label',playing?'Pause':'Play');

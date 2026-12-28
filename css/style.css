@@ -394,3 +394,34 @@ button{font-family:inherit;cursor:pointer}
   .balloons{top:0}
   .balloon,.caption{max-width:100%;width:96%;align-self:center;margin:0 auto !important;font-size:15px}
 }
+
+/* ---------- bigger text, balloons placed beside speakers ---------- */
+.balloons{inset:0;display:block}
+.caption{position:absolute;left:1.2%;top:1.8%;margin:0;font-size:clamp(13px,1.75cqw,21px)}
+.balloon{position:absolute;box-sizing:border-box;max-width:none;margin:0;font-size:clamp(15px,2.15cqw,27px);line-height:1.22;
+  padding:.7cqw 1.3cqw;border-radius:2.6cqw;animation-name:balloon-fade}
+.balloon::before,.balloon::after{display:none}
+.tails{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3}
+.tails path{fill:#fff;stroke:var(--ink-line);stroke-width:3;stroke-linejoin:round}
+@keyframes balloon-fade{from{opacity:0}}
+#screen-question .q-text,#screen-question h3{font-size:1.5rem}
+#screen-question .opt-list button{font-size:1.2rem}
+.card .script-line{font-size:1.2rem}
+.btn{font-size:1.15rem}
+@media (max-width:700px){
+  .balloons{inset:auto;display:flex}
+  .balloon,.caption{position:static;width:96% !important;max-width:100% !important;font-size:17px}
+  .caption{font-size:15px}
+  .tails{display:none}
+}
+
+/* balloon and tail appear together */
+#screen-story .balloon,#screen-question .balloon{animation:none}
+
+/* ---------- balloons follow the voice ---------- */
+.balloon.waiting,.tails path.waiting{visibility:hidden}
+#screen-story .balloon.talking,#screen-question .balloon.talking{border-color:#E68A00;
+  box-shadow:0 0 0 4px #FFD54A,0 0 22px 8px rgba(255,190,0,.75);animation:talk-pop .45s ease-out}
+.tails path.talking{stroke:#E68A00;stroke-width:4}
+@keyframes talk-pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#screen-story .balloon.talking,#screen-question .balloon.talking{animation:none}}
