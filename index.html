@@ -31,13 +31,13 @@
     <div class="panel panel-cover">
       <div class="cover-left">
         <h1 class="story-title">The Mystery of the<br />Missing Colours</h1>
-        <p class="panel-desc">A rainy-day adventure in Rainbowville - where your choices teach kindness, teamwork and caring for nature.</p>
-        <button id="btn-start" class="btn btn-primary btn-lg">Start reading →</button>
+        <p class="panel-desc" id="cover-cue"></p>
+        <button id="btn-start" class="btn btn-primary btn-lg">Start Adventure →</button>
 
         <div class="cast-row">
-          <div class="cast-chip"><img src="assets/img/CHARACTER/MIA-NORMAL.png" alt="Mia" /><div><b>Mia</b><span>brave &amp; kind</span></div></div>
-          <div class="cast-chip"><img src="assets/img/CHARACTER/LEO-NORMAL.png" alt="Leo" /><div><b>Leo</b><span>sharp observer</span></div></div>
-          <div class="cast-chip"><img src="assets/img/CHARACTER/PIP-SMILE.png" alt="Pip" /><div><b>Pip</b><span>tiny forest friend</span></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/MIA-NORMAL.png" alt="Mia" /><div><b>Mia</b></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/LEO-NORMAL.png" alt="Leo" /><div><b>Leo</b></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/PIP-SMILE.png" alt="Pip" /><div><b>Pip</b></div></div>
         </div>
       </div>
       <div class="cover-right">
@@ -87,11 +87,14 @@
           <img id="q-img" src="" alt="Scene illustration" />
         </div>
         <div class="card">
+          <div id="q-context" class="script-context"></div>
           <div class="q-head">
             <h3 id="q-question">[Question]</h3>
             <button id="btn-q-readto" class="chip-btn">🔊 Read to me</button>
           </div>
           <div id="q-body"></div>
+          <div id="q-feedback" class="script-context" aria-live="polite"></div>
+          <div id="q-lesson" class="script-context"></div>
           <div class="card-actions">
             <button id="btn-q-back" class="btn btn-soft">← Back</button>
             <button id="btn-q-continue" class="btn btn-primary" disabled>Pick one first</button>
@@ -163,6 +166,7 @@
   <div id="confetti-layer"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/recordings.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </div>

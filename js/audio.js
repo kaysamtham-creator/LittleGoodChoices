@@ -8,6 +8,7 @@ const Sound = (() => {
   let lineDelayTimer = null;   // pending delayed start of a line queue
   let lineQueue = [];
   let lineOnAllDone = null;
+  let utterance = null;
   let sfxEls = [];            // active one-shot SFX, killed on page change
   let sfxTriggers = [];      // SFX timed to a specific line index in the current queue
 
@@ -74,6 +75,8 @@ const Sound = (() => {
 
   // --- sequential voice lines ---
   function stopLines() {
+    if (utterance && 'speechSynthesis' in window) speechSynthesis.cancel();
+    utterance = null;
     lineEls.forEach(el => { el.pause(); el.src = ''; });
     gen++;
     if (lineDelayTimer) { clearTimeout(lineDelayTimer); lineDelayTimer = null; }
@@ -94,7 +97,43 @@ const Sound = (() => {
       if (lineIdx >= lineQueue.length && lineOnAllDone) { const cb = lineOnAllDone; lineOnAllDone = null; cb(); }
       return;
     }
-    const el = makeAudio(lineQueue[lineIdx], false);
+    const item = lineQueue[lineIdx];
+    if (typeof item === 'object') {
+      const g = gen, i = lineIdx;
+      const advance = () => {
+        if (g !== gen || lineIdx !== i) return;
+        utterance = null;
+        lineIdx++;
+        step();
+      };
+      if (RECORDED_LINES.includes(item.id)) {
+        const el = makeAudio('assets/audio/Script_Voice_Lines/' + item.file, false);
+        lineEls.push(el);
+        el.onended = advance;
+        el.onerror = advance;
+        el.play().catch(advance);
+      } else if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(item.line);
+        const settings = {
+          Narrator:[0,1], Mia:[1,1.18], Leo:[2,0.95], Pip:[3,1.35],
+          Mayor:[4,0.85], 'Wise Owl':[5,0.8], Lumi:[6,1.08]
+        };
+        const [index,pitch] = settings[item.speaker] || settings.Narrator;
+        const voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+        const british = voices.filter(v => /^en[-_]GB/i.test(v.lang));
+        const pool = british.length ? british : voices;
+        if (pool.length) u.voice = pool[index % pool.length];
+        u.lang = 'en-GB';
+        u.pitch = pitch;
+        u.rate = 0.95;
+        u.onend = advance;
+        u.onerror = advance;
+        utterance = u;
+        speechSynthesis.speak(u);
+      } else advance();
+      return;
+    }
+    const el = makeAudio(item, false);
     // fire SFX timed to this line (e.g. footprints when Leo says 'footprints')
     sfxTriggers = sfxTriggers.filter(t => {
       if (t.at === lineIdx) { sfx(t.files); return false; }
@@ -116,7 +155,7 @@ const Sound = (() => {
     el.play().catch(advance);
   }
   function linesRemaining() { return Math.max(0, lineQueue.length - lineIdx); }
-  function hasLines() { return lineQueue.length > 0; }
+  function hasLines() { return lineIdx < lineQueue.length; }
 
   // --- global mute ---
   function setMuted(m) {
