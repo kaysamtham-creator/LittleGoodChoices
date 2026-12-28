@@ -1,32 +1,55 @@
-# The Mystery of the Missing Colours
+# Little Good Choices - The Mystery of the Missing Colours
 
-An interactive comic with 16 pages, six plots and eight quizzes.
+An interactive digital comic for children (ages 7-12). Kids read through the story with
+read-aloud audio and make choices at 8 interaction points based on moral values
+(kindness, teamwork, nature care, empathy...). Good choices earn **value stars**;
+wrong choices are never punished - the child can always try again.
 
-## Run locally
+## How to run
 
-Open index.html in a modern browser. No dependencies are required.
+No build tools needed. Two options:
 
-With Node.js installed, run the following commands from the project folder.
+1. Just open `index.html` in any modern browser (Chrome/Edge recommended).
+   Everything (images, 97 audio files) is local - the site works fully offline.
+   The two display fonts (Baloo 2 / Caveat) come from Google Fonts when online;
+   without internet the site falls back to Comic Sans MS automatically.
+2. Or serve the folder and open it locally:
+   `python -m http.server` in this folder, then browse to `http://localhost:8000`.
 
-    npm test
-    npm run build
+## What's inside
 
-The build copies the static site to dist/. Open dist/index.html to use it.
+```
+index.html          one-page app: cover, story, question, moral + finale screens
+css/style.css       Figma-aligned styling (blue cover / green story / yellow question / pink moral)
+js/data.js          all story content: 16 pages, 6 chapters, 8 interactions, audio map, value stars
+js/audio.js         background-music crossfading, SFX, sequential voice-line playback
+js/app.js           screens, state, choice logic, gentle retry, certificate + confetti
+assets/img/PAGE     16 comic page images (1200x800)
+assets/img/CHARACTER 19 character pose images (Mia, Leo, Pip, Lumi, Mayor, Owl)
+assets/img/OTHER    prop images (crystals, feather)
+assets/img/BACKGROUND 4 background images
+assets/audio        BGM / SFX / voice lines, organised per plot + global UI controls
+```
 
-## Story and interaction files
+## Storyline map (16 pages, 6 chapters)
 
-- js/data.js contains the 62 lines in script order, speaker names, page assignments and quiz rules.
-- js/app.js controls the screens, feedback, navigation and interactions.
-- js/audio.js handles music, sound effects, recordings and browser speech synthesis.
-- RECORDING_LIST.csv lists the proposed filename, speaker and exact text for each voice line.
-- STORY_UPDATE_NOTES.md documents artwork differences and script ambiguities.
+| Pages | Chapter | Interactions |
+|---|---|---|
+| 1-3   | 1 The Problem | - |
+| 4-6   | 2 The Adventure Begins | Q1 help Pip (kindness), Q2 fix the bridge (teamwork) |
+| 7-9   | 3 Discovering the Clues | Q3 spot 3 garden problems (nature care), Q4 who left the feather (careful thinking) |
+| 10-11 | 4 Choose Your Adventure | Q5 pick a path (brave explorer), Q6 colour puzzle (perseverance) |
+| 12-14 | 5 The Truth Revealed | Q7 what do the children do when they hear Lumi's story (empathy) |
+| 15-16 | 6 The Happy Ending | Q8 final moral reflection (good heart - "all of the above") |
 
-## Voice recordings
+After each chapter, the pink "What did we learn?" screen shows that chapter's moral.
+Finishing all 8 interactions awards the **Rainbowville Hero** certificate with 8 value stars.
 
-The existing voice recordings have not been verified against the new script and are not used for the updated lines. Browser speech synthesis is used when available. Voice availability varies by device.
+## Design notes
 
-To add a verified recording, place its file from RECORDING_LIST.csv in assets/audio/Script_Voice_Lines/ and add its numeric line ID to RECORDED_LINES in js/recordings.js. Rebuild the site after adding recordings. The original music and sound effects remain in assets/audio/.
-
-## Checks
-
-The test commands verify line counts, page assignments and interaction handlers, including both choices on page 10. The interaction tests use a simulated DOM and do not verify browser layout or audio output.
+- Wrong answers play a gentle "boing" + the narrator's "try again" voice line, the scene
+  shows the sad outcome, and the options reopen after a short pause - no punishment.
+- The 8 value stars are remembered between visits (browser localStorage), so a child
+  can finish the story over several sessions.
+- Keyboard: Arrow Left/Right moves back/forward on the story and question screens.
+- Header controls: mute, auto read-aloud toggle, "My value stars" badge, "How to play".

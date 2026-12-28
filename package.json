@@ -1,9 +1,0 @@
-{
-  "name": "mystery-of-the-missing-colours",
-  "private": true,
-  "scripts": {
-    "build": "node scripts/build.cjs",
-    "test": "node scripts/check-story.cjs && node scripts/test-interactions.cjs"
-  }
-}
-

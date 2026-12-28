@@ -68,13 +68,6 @@ button{font-family:inherit;cursor:pointer}
 /* cards */
 .card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative}
 .card-story{flex:1;font-size:1.05rem;line-height:1.55;margin:10px 0}
-.script-line{display:block;margin:0 0 .7em}
-.script-context:empty{display:none}
-.script-context{line-height:1.5}
-.moral-text{white-space:pre-line}
-.garden-target{position:absolute;transform:translate(-50%,-50%);width:6%;height:9%;min-width:24px;min-height:24px;border:2px solid transparent;border-radius:50%;background:transparent;cursor:pointer}
-.garden-target:hover,.garden-target:focus-visible{border-color:#fff;box-shadow:0 0 0 2px #35598f}
-.garden-target.found{border-color:#fff;background:#57b26a55}
 .q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .q-head h3{margin:0;font-size:1.15rem}
 .chip-btn{border:2px solid #E8E2D4;background:#F6F2E7;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--ink);white-space:nowrap;flex:none}
