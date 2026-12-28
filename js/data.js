@@ -1149,8 +1149,7 @@ const PAGES = [
       53
     ],
     "lesson": [
-      54,
-      55
+      54
     ],
     "sfx": [
       "assets/audio/Plot_5_The_Truth_Revealed/02_Sound_Effects/Page14_01_SFX_Promise_Warm_Chime.mp3"

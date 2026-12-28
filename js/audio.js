@@ -1,6 +1,10 @@
 /* ============ audio.js - BGM loops, SFX, voice line sequences ============ */
 const Sound = (() => {
-  let muted = false;
+  let muted = false;          // background music only
+  let paused = false;         // story voice
+  let current = null;         // audio element or utterance now speaking
+  let stateListener = () => {};
+  const notify = () => stateListener(!paused && lineIdx < lineQueue.length);
   let bgmEl = null, bgmFile = null, fadeTimer = null;
   let lineEls = [];           // currently queued voice lines
   let lineIdx = 0;            // position in current queue
@@ -19,8 +23,6 @@ const Sound = (() => {
     return el;
   }
 
-  function volume() { return muted ? 0 : 1; }
-
   // --- background music with crossfade ---
   function playBgm(src) {
     if (bgmFile === src && bgmEl) return;
@@ -28,11 +30,12 @@ const Sound = (() => {
     const old = bgmEl;
     const el = makeAudio(src, true);
     el.volume = 0;
+    el.muted = muted;
     el.play().catch(() => {});
     bgmEl = el;
     clearTimeout(fadeTimer);
     // fade the new track in over ~1s so chapter changes don't thump
-    const targetVol = volume() * 0.9;
+    const targetVol = 0.9;
     const fadeIn = setInterval(() => {
       if (el !== bgmEl) { clearInterval(fadeIn); return; }
       el.volume = Math.min(targetVol, el.volume + 0.09);
@@ -40,6 +43,7 @@ const Sound = (() => {
     }, 100);
     if (old) {
       old.volume = 0.9;
+      old.muted = muted;
       fadeTimer = setTimeout(() => old.pause(), 1200);
       // fade old out quickly
       let oldRef = old;
@@ -49,13 +53,20 @@ const Sound = (() => {
       }, 120);
     }
   }
+  // Browsers can block sound until the page is first touched.
+  // If the music was blocked, start it on the first click, tap or key press.
+  function wakeBgm() {
+    if (bgmEl && bgmEl.paused) bgmEl.play().catch(() => {});
+  }
+  ['pointerdown', 'click', 'touchend', 'keydown'].forEach(type =>
+    document.addEventListener(type, wakeBgm, true));
+
   function stopBgm() {
     if (bgmEl) { bgmEl.pause(); bgmEl = null; bgmFile = null; }
   }
 
   // --- one-shot SFX (tracked so navigation can kill leftovers) ---
   function sfx(files, vol = 1) {
-    if (muted) return;
     const list = Array.isArray(files) ? files : [files];
     list.forEach((f, i) => {
       const el = makeAudio(f, false);
@@ -82,6 +93,8 @@ const Sound = (() => {
     if (lineDelayTimer) { clearTimeout(lineDelayTimer); lineDelayTimer = null; }
     lineEls = []; lineQueue = []; lineOnAllDone = null;
     sfxTriggers = [];
+    paused = false; current = null; lineIdx = 0;
+    notify();
   }
   function playLines(files, onAllDone, startAt = 0, delayMs = 0, triggers) {
     stopLines();
@@ -89,15 +102,24 @@ const Sound = (() => {
     sfxTriggers = Array.isArray(triggers) ? triggers : [];
     lineIdx = Math.min(startAt, files.length);
     lineOnAllDone = onAllDone || null;
+    notify();
     if (delayMs > 0) lineDelayTimer = setTimeout(() => { lineDelayTimer = null; step(); }, delayMs);
     else step();
   }
   function step() {
-    if (muted || lineIdx >= lineQueue.length) {
-      if (lineIdx >= lineQueue.length && lineOnAllDone) { const cb = lineOnAllDone; lineOnAllDone = null; cb(); }
+    if (paused) return;
+    current = null;
+    if (lineIdx >= lineQueue.length) {
+      notify();
+      if (lineOnAllDone) { const cb = lineOnAllDone; lineOnAllDone = null; cb(); }
       return;
     }
     const item = lineQueue[lineIdx];
+    // fire SFX timed to this line (e.g. footprints when Leo says 'footprints')
+    sfxTriggers = sfxTriggers.filter(t => {
+      if (t.at === lineIdx) { sfx(t.files); return false; }
+      return true;
+    });
     if (typeof item === 'object') {
       const g = gen, i = lineIdx;
       const advance = () => {
@@ -106,9 +128,10 @@ const Sound = (() => {
         lineIdx++;
         step();
       };
-      if (RECORDED_LINES.includes(item.id)) {
-        const el = makeAudio('assets/audio/Script_Voice_Lines/' + item.file, false);
+      if (RECORDINGS[item.id]) {
+        const el = makeAudio(RECORDINGS[item.id], false);
         lineEls.push(el);
+        current = el;
         el.onended = advance;
         el.onerror = advance;
         el.play().catch(advance);
@@ -129,18 +152,16 @@ const Sound = (() => {
         u.onend = advance;
         u.onerror = advance;
         utterance = u;
+        current = u;
+        speechSynthesis.resume();
         speechSynthesis.speak(u);
       } else advance();
       return;
     }
     const el = makeAudio(item, false);
-    // fire SFX timed to this line (e.g. footprints when Leo says 'footprints')
-    sfxTriggers = sfxTriggers.filter(t => {
-      if (t.at === lineIdx) { sfx(t.files); return false; }
-      return true;
-    });
     el.volume = 1;
     lineEls.push(el);
+    current = el;
     const i = lineIdx;
     let finished = false;
     const g = gen;
@@ -157,19 +178,31 @@ const Sound = (() => {
   function linesRemaining() { return Math.max(0, lineQueue.length - lineIdx); }
   function hasLines() { return lineIdx < lineQueue.length; }
 
-  // --- global mute ---
+  // --- pause / resume the story voice ---
+  function toggle() {
+    if (!hasLines()) return false;
+    paused = !paused;
+    if (paused) {
+      if (current && current.pause) current.pause();
+      else if (current && 'speechSynthesis' in window) speechSynthesis.pause();
+    } else if (current && current.play) current.play().catch(() => {});
+    else if (current && 'speechSynthesis' in window) speechSynthesis.resume();
+    else if (!lineDelayTimer) step();
+    notify();
+    return true;
+  }
+  function onState(fn) { stateListener = fn; }
+
+  // --- mute background music only ---
   function setMuted(m) {
     muted = m;
-    if (m) {
-      if (bgmEl) bgmEl.pause();
-      lineEls.forEach(el => el.pause());
-      sfxEls.forEach(el => el.pause());
-    } else {
-      if (bgmEl && bgmFile) { bgmEl.volume = 0.9; bgmEl.play().catch(() => {}); }
+    if (bgmEl) {
+      bgmEl.muted = m;
+      if (!m) bgmEl.play().catch(() => {});
     }
   }
   function isMuted() { return muted; }
   // stopSfx is exposed for navigation:
-  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, setMuted, isMuted, hasLines, linesRemaining };
+  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, toggle, onState, setMuted, isMuted, hasLines, linesRemaining };
 })();
 

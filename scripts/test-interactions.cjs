@@ -44,7 +44,7 @@ const document={
  }
 };
 const played=[];
-const Sound={stopLines(){},stopSfx(){},playBgm(){},sfx(){},playLines(lines){played.push(lines.map(l=>l.id));},hasLines(){return false;},isMuted(){return false;},setMuted(){}};
+const Sound={stopLines(){},stopSfx(){},playBgm(){},sfx(){},playLines(lines){played.push(lines.map(l=>l.id));},hasLines(){return false;},toggle(){},onState(){},isMuted(){return false;},setMuted(){}};
 const context=vm.createContext({document,window:{scrollTo(){}},Sound,localStorage:{getItem(){return null;},setItem(){}},setTimeout:()=>1,clearTimeout(){},console});
 for(const f of ['js/data.js','js/app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 const run=s=>vm.runInContext(s,context);
@@ -64,14 +64,14 @@ for(const branch of ['A','B']){
    else {button(n===16?'D':'A').click();}
    assert.equal(run('App.answered'),true);
   }
-  const last=run('App.page===App.PAGE_LAST[App.chapter]');
+  const moral=run('moralIds(App.page).length>0');
   click(kind==='story'?'btn-story-next':'btn-q-continue');
-  if(last)click('btn-moral-next');
+  if(moral)click('btn-moral-next');
  }
  assert.equal(get('screen-finale').classList.contains('hidden'),false);
  click('btn-home');
 }
-assert.equal(new Set(played.flat()).size,62,'All script lines must be played across both paths');
+assert.equal(new Set(played.flat()).size,61,'All script lines must be played across both paths');
 console.log('Interaction handler tests passed for paths A and B, all quizzes, Q1 feedback and fallback.');
 
 

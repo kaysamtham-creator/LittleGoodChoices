@@ -18,9 +18,27 @@ function toast(text) {
 function show(screen) {
   ['cover','story','question','moral','finale'].forEach(s => $('screen-'+s).classList.toggle('hidden',s!==screen));
   window.scrollTo(0,0);
+  document.querySelectorAll('.card-scroll').forEach(el=>el.scrollTop=0);
 }
 function play(ids, delay=0, triggers=null, manual=false) {
   if (App.autoRead || manual) Sound.playLines(voice(ids),null,0,delay,triggers);
+}
+// On-screen wording only. The voice still reads the full script line.
+const shown = id => LINE(id).line.replace(/^(Story Lesson:|What did we learn\?)\s*/,'');
+// Answer choices are already on the buttons, so leave them out of the question.
+const askText = id => LINE(id).line
+  .replace(/\s*Path A: .*(?=Which way)/,' ')
+  .replace(/\s*A: .*$/,'')
+  .replace(/: Red\.\.\. Blue\.\.\. Red\.\.\. Blue\.\.\./,'.');
+// Moral lines are shown and read only on the "What did we learn?" screen.
+const storyIds = p => p.story.filter(id=>id!==60);
+// Plot 1 has a moral screen after page 2 and another after page 3.
+// The other plots have one after their last page.
+function moralIds(n) {
+  if(n===2||n===3) return PAGE(n).lesson;
+  const chapter=PAGE(n).chapter;
+  if(n!==App.PAGE_LAST[chapter]) return [];
+  return PAGES.filter(p=>p.chapter===chapter).flatMap(p=>p.lesson).concat(chapter===6?[60]:[]);
 }
 function putLines(el,ids) {
   el.replaceChildren();
@@ -29,9 +47,31 @@ function putLines(el,ids) {
     const row = document.createElement('span');
     row.className = 'script-line';
     const speaker = document.createElement('strong');
-    speaker.textContent = line.speaker + ': ';
-    row.append(speaker,document.createTextNode(line.line));
+    speaker.textContent = line.speaker + ':';
+    if (line.speaker !== 'Narrator') {
+      row.classList.add('bubble');
+      row.dataset.speaker = line.speaker;
+      speaker.className = 'speaker';
+      row.append(speaker);
+    }
+    if (id===4) {
+      // page 1 only: bold the title and the three friends' names
+      shown(id).split(/(The Mystery of the Missing Colours!|\bMia\b|\bLeo\b|\bPip\b)/).forEach((part,i)=>{
+        if(i%2) { const b=document.createElement('strong'); b.textContent=part; row.append(b); }
+        else row.append(document.createTextNode(part));
+      });
+    } else row.append(document.createTextNode(shown(id)));
     el.append(row);
+  });
+}
+function fitText() {
+  document.querySelectorAll('.card-scroll').forEach(el=>{
+    let size=1.4;
+    el.style.setProperty?.('--fs',size+'rem');
+    while(el.scrollHeight>el.clientHeight && size>0.95) {
+      size-=0.05;
+      el.style.setProperty?.('--fs',size+'rem');
+    }
   });
 }
 function dots(el,chapter) {
@@ -65,10 +105,12 @@ function showCover() {
   App.page=0; App.chapter=1;
   Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(COVER_BGM);
   show('cover');
+  confetti();
 }
 function goToPage(n,back=false,prefix=[]) {
   const p=PAGE(n);
   if(!p) return;
+  $('confetti-layer').replaceChildren();
   App.page=n; App.chapter=p.chapter; App.answered=false;
   Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(CHAPTERS[p.chapter-1].bgm);
   clearTargets();
@@ -86,9 +128,11 @@ function heading(p,question) {
 function renderStory(p,prefix) {
   show('story'); heading(p,false);
   $('story-img').src=p.img;
-  const ids=p.story.concat(p.lesson);
+  const ids=storyIds(p);
   putLines($('story-text'),ids);
-  $('btn-story-next').textContent=p.n===App.PAGE_LAST[p.chapter]?'What did we learn? →':'Next →';
+  $('story-text').classList.toggle('centred',ids.every(id=>LINE(id).speaker==='Narrator'));
+  fitText();
+  $('btn-story-next').textContent=moralIds(p.n).length?'What did we learn? →':'Next →';
   if(p.sfx && p.sfxLine==null) Sound.sfx(p.sfx);
   else if(!p.sfx) Sound.sfx(ui('UI_03_SFX_Page_Turn_Next.mp3'));
   const triggers=p.sfxLine!=null?[{at:prefix.length+p.sfxLine,files:p.sfx}]:null;
@@ -97,24 +141,24 @@ function renderStory(p,prefix) {
 function renderQuestion(p,prefix) {
   show('question'); heading(p,true);
   $('q-img').src=p.img;
-  putLines($('q-context'),p.story);
-  $('q-question').textContent=LINE(p.quiz.q).line;
+  putLines($('q-context'),storyIds(p));
+  $('q-question').textContent=askText(p.quiz.q);
   $('q-feedback').replaceChildren();
-  $('q-lesson').replaceChildren();
-  if(p.lesson.length) putLines($('q-lesson'),p.lesson);
-  $('q-lesson').classList.toggle('hidden',p.n===11);
   const body=$('q-body'); body.replaceChildren();
   const cont=$('btn-q-continue');
-  cont.disabled=true; cont.textContent='Pick one first';
+  cont.disabled=true; cont.textContent=p.kind==='spot'?'Find 3 things first':'Pick one first';
   if(p.kind==='spot') buildSpot(p,body);
   else if(p.kind==='puzzle') buildPuzzle(p,body);
   else buildChoices(p,body);
+  fitText();
   Sound.sfx(ui('UI_06_SFX_Question_Card_Open.mp3'));
   if(p.sfx) Sound.sfx(p.sfx);
-  play(prefix.concat(p.story,[p.quiz.q]),450);
+  play(prefix.concat(storyIds(p),[p.quiz.q]),450);
 }
 function feedback(ids,playIds=ids) {
-  putLines($('q-feedback'),ids);
+  putLines($('q-feedback'),ids.filter(id=>id!==3)); // line 3 is a voice cheer only
+  fitText();
+  $('q-feedback').scrollIntoView?.({block:'nearest'});
   play(playIds);
 }
 function wrong(p) {
@@ -130,13 +174,12 @@ function finishQuestion(p,branchIndex=null) {
   else {
     Sound.sfx(ui('UI_08_SFX_Quiz_Correct_Chime.mp3'));
     const ids=[3].concat(q.success || []);
-    feedback(ids,ids.concat(p.n===11?p.lesson:[]));
+    feedback(ids);
   }
   if(p.optionSfx?.length) Sound.sfx(p.optionSfx);
   if(p.kind==='spot') Sound.sfx(p.spot.doneSfx);
   if(p.kind==='puzzle') Sound.sfx(p.puzzle.winSfx);
   if(p.n===16) Sound.sfx('assets/audio/Plot_6_The_Happy_Ending/02_Sound_Effects/Page16_01_SFX_Celebration_Poppers_Fanfare.mp3');
-  if(p.n===11) $('q-lesson').classList.remove('hidden');
   award(q.value);
   const cont=$('btn-q-continue');
   cont.disabled=false;
@@ -214,13 +257,12 @@ function buildPuzzle(p,body) {
   });
   wrap.append(seq,pal); body.append(wrap);
 }
-function showMoral(chapter) {
-  const ids=PAGES.filter(p=>p.chapter===chapter).flatMap(p=>p.lesson);
-  if(chapter===6) ids.push(60);
+function showMoral(n) {
+  const ids=moralIds(n);
   show('moral');
-  $('moral-img').src=PAGE(App.PAGE_LAST[chapter]).img;
-  $('moral-text').textContent=ids.map(id=>LINE(id).line).join('\n');
-  $('btn-moral-next').textContent=chapter<6?'Keep reading →':'See my certificate →';
+  $('moral-img').src=PAGE(n).img;
+  $('moral-text').textContent=ids.map(shown).join('\n');
+  $('btn-moral-next').textContent=n<16?'Keep reading →':'See my certificate →';
   Sound.stopLines(); Sound.stopSfx(); Sound.sfx(ui('UI_03_SFX_Page_Turn_Next.mp3'));
   play(ids,400);
 }
@@ -248,10 +290,11 @@ function confetti() {
 function currentRead() {
   const p=PAGE(App.page);
   if(!p) return;
-  if(Sound.hasLines()) { Sound.stopLines(); return; }
-  const ids=p.kind==='story'?p.story.concat(p.lesson):p.story.concat([p.quiz.q]);
+  if(Sound.toggle()) return; // pause or resume; otherwise replay the page
+  if(!$('screen-moral').classList.contains('hidden')) { play(moralIds(App.page),0,null,true); return; }
+  const ids=p.kind==='story'?storyIds(p):storyIds(p).concat([p.quiz.q]);
   if(p.kind!=='story' && App.answered) {
-    const result=p.quiz.branches?[p.quiz.branches[App.branchIndex]]:[3].concat(p.quiz.success||[],p.n===11?p.lesson:[]);
+    const result=p.quiz.branches?[p.quiz.branches[App.branchIndex]]:[3].concat(p.quiz.success||[]);
     ids.push(...result);
   }
   play(ids,0,null,true);
@@ -259,34 +302,31 @@ function currentRead() {
 function bindUI() {
   $('cover-cue').textContent=LINE(1).line;
   $('btn-start').onclick=()=>{clickSound();goToPage(1,false,[1]);};
-  $('btn-readto').onclick=currentRead;
-  $('btn-q-readto').onclick=currentRead;
+  const players=['btn-readto','btn-q-readto','btn-m-readto'].map($);
+  players.forEach(b=>b.onclick=currentRead);
+  Sound.onState(playing=>players.forEach(b=>{
+    b.textContent=playing?'❚❚':'▶';
+    b.setAttribute('aria-label',playing?'Pause':'Play');
+    b.title=playing?'Pause':'Play';
+  }));
   $('btn-story-back').onclick=$('btn-q-back').onclick=()=>{
     if(App.page>1) goToPage(App.page-1,true); else showCover();
   };
   $('btn-story-next').onclick=$('btn-q-continue').onclick=()=>{
     if(!$('screen-question').classList.contains('hidden')&&!App.answered) return;
-    if(App.page===App.PAGE_LAST[App.chapter]) showMoral(App.chapter);
+    if(moralIds(App.page).length) showMoral(App.page);
     else goToPage(App.page+1);
   };
-  $('btn-moral-back').onclick=()=>goToPage(App.PAGE_LAST[App.chapter],true);
+  $('btn-moral-back').onclick=()=>goToPage(App.page,true);
   $('btn-moral-next').onclick=()=>{
-    if(App.chapter<6) goToPage(App.PAGE_FIRST[App.chapter+1]); else showFinale();
+    if(App.page<16) goToPage(App.page+1); else showFinale();
   };
   $('btn-replay').onclick=()=>goToPage(1);
   $('btn-home').onclick=showCover;
   $('btn-mute').onclick=()=>{
     const muted=!Sound.isMuted();
-    if(muted) Sound.stopLines();
     Sound.setMuted(muted);
     $('btn-mute').textContent=muted?'🔇':'🔊'; $('btn-mute').classList.toggle('off',muted);
-  };
-  $('btn-autoread').onclick=()=>{
-    App.autoRead=!App.autoRead;
-    if(!App.autoRead) Sound.stopLines();
-    $('btn-autoread').textContent=App.autoRead?'🎙️ on':'🎙️ off';
-    $('btn-autoread').classList.toggle('off',!App.autoRead);
-    clickSound();
   };
   $('btn-howto').onclick=()=>{$('modal-howto').classList.remove('hidden');clickSound();};
   $('btn-stars').onclick=()=>{stars();$('modal-stars').classList.remove('hidden');clickSound();};
@@ -305,5 +345,7 @@ function bindUI() {
     if(e.key==='ArrowLeft') $(story?'btn-story-back':'btn-q-back').click();
   });
 }
+window.addEventListener?.('resize',fitText);
+document.fonts?.ready.then(fitText);
 try { App.values=new Set(JSON.parse(localStorage.getItem('lgc_values')||'[]')); } catch(e) {}
 bindUI(); stars(); showCover();

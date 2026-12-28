@@ -4,7 +4,7 @@
 
 Part 1 supplies all 62 lines. Part 2 matches the same lines and speakers. The app assigns all 62 lines to a page, choice, feedback cue or cover cue.
 
-The recording list includes all 62 lines because the existing recordings were not auditioned for word-for-word accuracy. No old voice clip is assigned to a changed line.
+The existing recordings are matched to the lines by file name and length. Listen through once to confirm the wording. Line 55 has been removed from the story.
 
 ## Artwork differences
 

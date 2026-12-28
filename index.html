@@ -20,8 +20,7 @@
     <div class="brand"><span class="brand-sun">☀️</span> Little Good Choices</div>
     <div class="header-controls">
       <button id="btn-stars" class="pill-btn" title="My value stars">🏆 <span id="stars-count">0</span>/8</button>
-      <button id="btn-mute" class="pill-btn" title="Mute / unmute">🔊</button>
-      <button id="btn-autoread" class="pill-btn" title="Auto read-aloud">🎙️ on</button>
+      <button id="btn-mute" class="pill-btn" title="Background music on / off">🔊</button>
       <button id="btn-howto" class="pill-btn pill-howto">? How to play</button>
     </div>
   </header>
@@ -35,12 +34,14 @@
         <button id="btn-start" class="btn btn-primary btn-lg">Start Adventure →</button>
 
         <div class="cast-row">
-          <div class="cast-chip"><img src="assets/img/CHARACTER/MIA-NORMAL.png" alt="Mia" /><div><b>Mia</b></div></div>
-          <div class="cast-chip"><img src="assets/img/CHARACTER/LEO-NORMAL.png" alt="Leo" /><div><b>Leo</b></div></div>
-          <div class="cast-chip"><img src="assets/img/CHARACTER/PIP-SMILE.png" alt="Pip" /><div><b>Pip</b></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/MIA-NORMAL.png" alt="Mia" /><div><b>Mia</b><span>brave &amp; kind</span></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/LEO-NORMAL.png" alt="Leo" /><div><b>Leo</b><span>sharp observer</span></div></div>
+          <div class="cast-chip"><img src="assets/img/CHARACTER/PIP-SMILE.png" alt="Pip" /><div><b>Pip</b><span>tiny forest friend</span></div></div>
         </div>
       </div>
       <div class="cover-right">
+        <div class="rainbow" aria-hidden="true"></div>
+        <span class="spark s1" aria-hidden="true">✨</span><span class="spark s2" aria-hidden="true">⭐</span><span class="spark s3" aria-hidden="true">✨</span>
         <img id="cover-img" src="assets/img/PAGE/page01.jpg" alt="Cover illustration" />
       </div>
     </div>
@@ -61,8 +62,8 @@
           <img id="story-img" src="" alt="Chapter illustration" />
         </div>
         <div class="card">
-          <button id="btn-readto" class="chip-btn">🔊 Read to me</button>
-          <p class="card-story" id="story-text"></p>
+          <button id="btn-readto" class="chip-btn play-btn" aria-label="Play" title="Play">▶</button>
+          <div class="card-scroll"><p class="card-story" id="story-text"></p></div>
           <div class="card-actions">
             <button id="btn-story-back" class="btn btn-soft">← Back</button>
             <button id="btn-story-next" class="btn btn-primary">Next →</button>
@@ -87,14 +88,13 @@
           <img id="q-img" src="" alt="Scene illustration" />
         </div>
         <div class="card">
+          <button id="btn-q-readto" class="chip-btn play-btn" aria-label="Play" title="Play">▶</button>
+          <div class="card-scroll">
           <div id="q-context" class="script-context"></div>
-          <div class="q-head">
-            <h3 id="q-question">[Question]</h3>
-            <button id="btn-q-readto" class="chip-btn">🔊 Read to me</button>
-          </div>
+          <h3 id="q-question">[Question]</h3>
           <div id="q-body"></div>
           <div id="q-feedback" class="script-context" aria-live="polite"></div>
-          <div id="q-lesson" class="script-context"></div>
+          </div>
           <div class="card-actions">
             <button id="btn-q-back" class="btn btn-soft">← Back</button>
             <button id="btn-q-continue" class="btn btn-primary" disabled>Pick one first</button>
@@ -107,6 +107,8 @@
   <!-- ============ MORAL VALUE (pink) ============ -->
   <section id="screen-moral" class="screen hidden">
     <div class="panel panel-moral">
+      <button id="btn-m-readto" class="chip-btn play-btn moral-play" aria-label="Play" title="Play">▶</button>
+      <div class="moral-deco" aria-hidden="true"><span class="d1">⭐</span><span class="d2">💖</span><span class="d3">🌸</span><span class="d4">✨</span><span class="d5">🌈</span><span class="d6">🎈</span><span class="d7">🦋</span><span class="d8">⭐</span></div>
       <div class="moral-wrap">
         <h2 class="screen-title moral-title">What did we learn?</h2>
         <div class="illu-box moral-illu">
@@ -132,7 +134,7 @@
         <p class="cert-quote" id="cert-quote"></p>
         <div class="cert-actions">
           <button id="btn-replay" class="btn btn-primary">🔁 Read again</button>
-          <button id="btn-home" class="btn btn-soft">🏠 Cover</button>
+          <button id="btn-home" class="btn btn-soft">🏠 Home</button>
         </div>
       </div>
     </div>
@@ -144,7 +146,7 @@
       <button class="modal-x" data-close="modal-howto">✕</button>
       <h3>How to play</h3>
       <ol>
-        <li><b>Read</b> each page - press <b>Read to me</b> to listen!</li>
+        <li><b>Read</b> each page - the story reads itself. Press <b>❚❚</b> to pause and <b>▶</b> to play.</li>
         <li>When you reach a <b>question</b>, choose what the heroes should do.</li>
         <li>Good choices earn <b>value stars</b> 🏆 - kindness, teamwork, empathy and more.</li>
         <li>If you pick the wrong one, that's okay - you can always <b>try again</b>.</li>

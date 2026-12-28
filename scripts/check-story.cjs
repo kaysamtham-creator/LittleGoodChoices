@@ -11,7 +11,7 @@ for(const [speaker,count] of Object.entries({Narrator:46,Mia:6,Leo:3,Pip:3,Mayor
 }
 assert.equal(pages.length,16);
 assert.equal(chapters.length,6);
-const used=new Set([1,2,3]);
+const used=new Set([1,2,3,55]); // 55 was removed from the story on purpose
 for(const p of pages) {
   assert.ok(fs.existsSync(path.join(root,p.img)),p.img);
   const ids=[...p.story,...p.lesson];

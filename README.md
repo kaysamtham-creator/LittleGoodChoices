@@ -23,9 +23,7 @@ The build copies the static site to dist/. Open dist/index.html to use it.
 
 ## Voice recordings
 
-The existing voice recordings have not been verified against the new script and are not used for the updated lines. Browser speech synthesis is used when available. Voice availability varies by device.
-
-To add a verified recording, place its file from RECORDING_LIST.csv in assets/audio/Script_Voice_Lines/ and add its numeric line ID to RECORDED_LINES in js/recordings.js. Rebuild the site after adding recordings. The original music and sound effects remain in assets/audio/.
+js/recordings.js maps each script line ID to its recording in assets/audio/. Line 55 has been removed from the story.
 
 ## Checks
 
