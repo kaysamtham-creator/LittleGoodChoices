@@ -18,11 +18,12 @@ The story has 16 pages across six chapters:
 
 ## Features
 
-- **Choices that matter:** readers decide what the characters do, including which path to take: a mysterious cave or a secret garden.
+- **Choices that matter:** readers decide what the characters do, including which path to take. The cave and the garden each have their own scene, keepsake and ending line.
+- **"What if...?" scenes:** a wrong choice shows what would happen, then the story goes back so readers can choose again.
 - **Eight activities:** story questions, a "tap what is harming the garden" game and a colour pattern puzzle.
-- **Friendly feedback:** a wrong answer can be tried again.
 - **Eight value stars:** Kindness, Teamwork, Nature Care, Careful Thinking, Brave Explorer, Perseverance, Empathy and Good Heart.
 - **"What did we learn?" screens:** each one sums up a lesson from the story.
+- **Moving characters:** Mia, Leo, Pip and friends walk, hop, talk and change faces in time with the voice. On page 1 they wiggle when the mouse touches them.
 - **Audio:** recorded narration and character voices, background music and sound effects.
 - **Certificate:** readers finish as a Rainbowville Hero.
 
@@ -65,6 +66,7 @@ The tests use a simulated page, so check layout and sound in a real browser.
 | `css/style.css` | Layout, colours and animations |
 | `js/data.js` | Script lines, pages and quiz rules |
 | `js/app.js` | Navigation, choices and feedback |
+| `js/scene.js` | Moving characters: where they walk, their faces and timing |
 | `js/audio.js` | Music, sound effects and narration |
 | `js/recordings.js` | Links each script line to its recording |
 | `assets/` | Images and audio |
