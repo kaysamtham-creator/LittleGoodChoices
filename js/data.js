@@ -706,6 +706,7 @@ const PAGES = [
         20
       ],
       "wrong": 19,
+      "whatIf": { "B": 201, "C": 202 },
       "labels": [
         "Help Pip!",
         "Ignore Pip.",
@@ -759,6 +760,7 @@ const PAGES = [
         "Let Mia do everything.",
         "Give up."
       ],
+      "whatIf": { "B": 203, "C": 204 },
       "value": "teamwork"
     },
     "optionSfx": [
@@ -914,6 +916,7 @@ const PAGES = [
         "The village mayor.",
         "A talking fish!"
       ],
+      "whatIf": { "B": 205, "C": 206 },
       "value": "thinking"
     },
     "optionSfx": []
@@ -1108,6 +1111,7 @@ const PAGES = [
         "Immediately blame her.",
         "Leave without listening."
       ],
+      "whatIf": { "B": 207, "C": 208 },
       "value": "empathy"
     },
     "optionSfx": []
@@ -1271,6 +1275,35 @@ const EXTRA_LINES = [
   { id: 101, speaker: 'Mia & Leo', line: 'Oh wow!' },
   { id: 102, speaker: 'Mia, Leo & Pip', line: 'We did it!' },
   { id: 103, speaker: 'Mia & Leo', line: "Let's go!" },
-  { id: 104, speaker: 'Mia & Leo', line: 'Great job!' }
+  { id: 104, speaker: 'Mia & Leo', line: 'Great job!' },
+  // Added scenes: what happens after other choices, the cave, the garden and the gift.
+  { id: 201, speaker: 'Narrator', line: "Mia and Leo walk away... and poor Pip drifts further down the stream, cold and all alone. Look, even the colours are fading!" },
+  { id: 202, speaker: 'Narrator', line: "They laugh... and little Pip feels hurt and too sad to call for help. Look, even the colours are fading!" },
+  { id: 203, speaker: 'Narrator', line: "Mia tries to lift every plank by herself. Oof! Soon she is worn out, and the bridge is still broken." },
+  { id: 204, speaker: 'Narrator', line: "They turn around and go home... and the Rainbow Crystal stays lost. Rainbowville would be grey forever!" },
+  { id: 205, speaker: 'Narrator', line: "The Mayor? He shakes his head. He has no feathers, and he has been in the village all day!" },
+  { id: 206, speaker: 'Narrator', line: "Splash! A fish pops up to say hello... but it has shiny scales, not feathers!" },
+  { id: 207, speaker: 'Narrator', line: "They shout at Lumi. She backs away, shaking, and holds the crystal even tighter. Now nobody feels better." },
+  { id: 208, speaker: 'Narrator', line: "They walk off without listening. Lumi is all alone again, and nobody knows why she took the crystal." },
+  { id: 211, speaker: 'Narrator', line: "Inside the cave, it is very dark... but something is sparkling on the walls!" },
+  { id: 212, speaker: 'Narrator', line: "Light up the cave! Tap the THREE crystals to show the way." },
+  { id: 213, speaker: 'Narrator', line: "Wow, the whole cave is glowing! The friends keep one little crystal light, and follow the tunnel to an ancient puzzle!" },
+  { id: 214, speaker: 'Narrator', line: "Behind the bushes hides a secret garden... but the flowers are droopy and fast asleep." },
+  { id: 215, speaker: 'Narrator', line: "Wake up the garden! Tap the THREE sleepy flowers to help them bloom." },
+  { id: 216, speaker: 'Narrator', line: "The flowers bloom, and the stone door opens! The friends keep one magic flower, and step through to an ancient puzzle!" },
+  { id: 217, speaker: 'Narrator', line: "Mia gives Lumi the little crystal light from the cave, so she never has to feel alone in the dark." },
+  { id: 218, speaker: 'Narrator', line: "Mia gives Lumi the magic flower from the secret garden: the first flower of the new forest!" }
 ];
 const LINE = id => SCRIPT_LINES.find(l => l.id === id) || EXTRA_LINES.find(l => l.id === id);
+// Page 10 leads to one of these two places. What the friends find there
+// comes back on pages 11, 14 and 16 and on the certificate.
+const PATHS = {
+  A: { key: 'cave', n: 10, chapter: 4, kind: 'spot', name: 'The Glowing Cave', keepsake: 'a little crystal light',
+    story: [211], lesson: [], quiz: { q: 212, success: [213] },
+    spot: { label: 'Crystal', prompt: 'Tap 3 crystals first', findSfx: 'assets/audio/Plot_4_Interactive_Exploration/02_Sound_Effects/Page11_01_SFX_Crystal_Tile_Tap.mp3', doneSfx: ['assets/audio/Global_UI_Controls/02_Sound_Effects/UI_10_SFX_Activity_Complete_Fanfare.mp3'],
+      targets: [{ x: 10, y: 38 }, { x: 70, y: 22 }, { x: 89, y: 52 }] } },
+  B: { key: 'garden', n: 10, chapter: 4, kind: 'spot', name: 'The Secret Garden', keepsake: 'a magic flower',
+    story: [214], lesson: [], quiz: { q: 215, success: [216] },
+    spot: { label: 'Sleepy flower', prompt: 'Tap 3 flowers first', findSfx: 'assets/audio/Plot_3_Discovering_the_Clues/02_Sound_Effects/Page08_02_SFX_Spot_Problem_Clue_Found.mp3', doneSfx: ['assets/audio/Global_UI_Controls/02_Sound_Effects/UI_10_SFX_Activity_Complete_Fanfare.mp3'],
+      targets: [{ x: 66, y: 71 }, { x: 80, y: 86 }, { x: 93, y: 74 }] } }
+};

@@ -1,5 +1,7 @@
 // Recorded voice for each script line ID. Lines not listed use browser speech.
 // (Line 55 has been removed from the story.)
+// Lines 201-218 are new and have no recording yet, so the browser reads them aloud.
+// To add one, save the mp3 and add a row here, for example:  201: 'assets/audio/.../L201.mp3',
 const RECORDINGS = {
   '101':'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page04_05_VOICE_Mia_Leo_Oh_Wow.mp3',
   '102':'assets/audio/Plot_3_Discovering_the_Clues/03_Voice_Lines/Page08_05_VOICE_All_We_Did_It.mp3',

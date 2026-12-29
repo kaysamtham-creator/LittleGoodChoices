@@ -181,6 +181,13 @@ const Sound = (() => {
     el.play().catch(advance);
   }
   function linesRemaining() { return Math.max(0, lineQueue.length - lineIdx); }
+  // Which line is being read, and how far through it is (0 to 1).
+  function progress() {
+    const item = lineQueue[lineIdx];
+    if (!item || !current) return null;
+    const t = current.duration > 0 ? current.currentTime / current.duration : 0;
+    return { id: item.id, t, playing: !paused && (current.currentTime === undefined || current.currentTime > 0) };
+  }
   function hasLines() { return lineIdx < lineQueue.length; }
 
   // --- pause / resume the story voice ---
@@ -209,6 +216,6 @@ const Sound = (() => {
   }
   function isMuted() { return muted; }
   // stopSfx is exposed for navigation:
-  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, toggle, onState, onLine, setMuted, isMuted, hasLines, linesRemaining };
+  return { playBgm, stopBgm, sfx, stopSfx, playLines, stopLines, toggle, onState, onLine, setMuted, isMuted, hasLines, linesRemaining, progress };
 })();
 

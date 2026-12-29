@@ -34,7 +34,8 @@ button{font-family:inherit;cursor:pointer}
   border-radius:22px;max-width:1080px;margin:0 auto;padding:22px;box-shadow:var(--shadow);
 }
 .panel-cover{background:var(--blue-soft);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center}
-.cover-right img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:var(--shadow)}
+.cover-pic{border-radius:16px;box-shadow:var(--shadow);overflow:hidden;container-type:inline-size}
+.cover-pic > img{display:block;width:100%;height:auto}
 @media (max-width:860px){.panel-cover{grid-template-columns:1fr}}
 .panel-story{background:var(--green-panel)}
 .panel-question{background:var(--yellow-panel)}
@@ -242,7 +243,7 @@ button{font-family:inherit;cursor:pointer}
 .panel-cover .cast-chip span{font-size:1.05rem}
 .panel-cover .cast-chip img{width:64px;height:64px}
 .cover-right{position:relative;padding-top:90px}
-.cover-right img{position:relative;z-index:1;animation:float 5s ease-in-out infinite}
+.cover-pic{position:relative;z-index:1;animation:float 5s ease-in-out infinite}
 .rainbow{position:absolute;left:4%;right:4%;top:0;aspect-ratio:2/1;border-radius:999px 999px 0 0;
   background:radial-gradient(circle at 50% 100%,transparent 52%,#b07ce8 52.5% 57%,#4d96ff 57% 61%,#4ecb71 61% 65%,#ffd93d 65% 69%,#ff9f43 69% 73%,#ff5d5d 73% 77%,transparent 77.5%);
   opacity:.85;animation:rainbow-in 1.6s ease-out both}
@@ -251,7 +252,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes rainbow-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes float{50%{transform:translateY(-8px)}}
 @keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
-@media (prefers-reduced-motion:reduce){.rainbow,.spark,.cover-right img{animation:none}.confetto{display:none}}
+@media (prefers-reduced-motion:reduce){.rainbow,.spark,.cover-pic{animation:none}.confetto{display:none}}
 
 /* ---------- bigger story text, centred when there is room ---------- */
 .card-scroll{display:flex;flex-direction:column;justify-content:safe center}
@@ -466,3 +467,94 @@ button{font-family:inherit;cursor:pointer}
 .balloon.thought{border-style:dashed;border-radius:999px;background:#F4F8FF;font-style:italic;padding-left:1.8cqw;padding-right:1.8cqw}
 .tails path{fill-rule:nonzero}
 @media (max-width:700px){.balloon.thought{border-radius:22px}}
+
+/* ---------- moving characters (js/scene.js) ---------- */
+.stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:3/2;overflow:hidden;z-index:1;pointer-events:none}
+.garden-target{z-index:3}
+.backdrop{position:absolute;inset:0;transition:opacity 3s ease-in-out}
+.backdrop img{display:block;width:100%;height:100%}
+.actor{position:absolute;aspect-ratio:1;transition:left 0s linear,top 0s linear,width 0s linear,opacity .3s}
+.actor.flat{aspect-ratio:10/3}
+.backdrop.gone,.actor.gone{opacity:0}
+.actor .turn,.actor .act,.actor .legs,.actor .loop{position:absolute;inset:0}
+.actor img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.actor img.on{visibility:visible}
+.name-tag{position:absolute;transform:translateX(-50%);background:#fff;border:.35cqw solid var(--ink-line);border-radius:99px;
+  padding:0 1.7cqw;font-weight:700;font-size:2.7cqw;line-height:1.55}
+.hit{position:absolute;border-radius:40%}
+.can-hover .hit{pointer-events:auto;cursor:pointer}
+
+.legs.walk{animation:walk .5s ease-in-out infinite}
+.legs.run{animation:walk .28s ease-in-out infinite}
+.legs.fly{animation:fly .3s ease-in-out infinite}
+.on-breathe{animation:breathe 3s ease-in-out infinite}
+.talking .on-breathe{animation:chat .5s ease-in-out infinite}
+.on-dance{animation:dance .8s ease-in-out infinite}
+.on-flail{animation:flail .7s ease-in-out infinite}
+.on-pulse{animation:pulse 1.8s ease-in-out infinite;transform-origin:50% 50%}
+.do-hop{animation:hop .7s ease-out}
+.do-startle{animation:startle .5s ease-out}
+.do-pop{animation:pop-out .6s ease-out}
+.do-shiver{animation:shiver .16s linear 6}
+.do-no{animation:no .22s ease-in-out 3}
+.do-nod{animation:nod .45s ease-in-out 2}
+.do-bend{animation:bend 1.3s ease-in-out}
+.do-cute{animation:cute .75s ease-in-out}
+@keyframes walk{0%,100%{transform:rotate(-4deg)}25%,75%{transform:translateY(-2.5%)}50%{transform:rotate(4deg)}}
+@keyframes fly{50%{transform:translateY(-5%) scale(1.07,.95)}}
+@keyframes breathe{50%{transform:scale(1.008,.985)}}
+@keyframes chat{50%{transform:translateY(-1.2%) scale(.985,1.025)}}
+@keyframes dance{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-6%)}50%{transform:rotate(5deg)}}
+@keyframes flail{0%,100%{transform:translateY(5%) rotate(-11deg)}50%{transform:translateY(-3%) rotate(11deg)}}
+@keyframes pulse{50%{transform:scale(1.1);filter:drop-shadow(0 0 1.2cqw #fff6a8) brightness(1.12)}}
+@keyframes hop{0%,100%{transform:none}15%{transform:scale(1.06,.92)}45%{transform:translateY(-11%) scale(.97,1.04)}80%{transform:scale(1.05,.94)}}
+@keyframes startle{30%{transform:translateY(-6%) scale(.96,1.06)}65%{transform:scale(1.04,.96)}}
+@keyframes pop-out{from{transform:scale(0)}60%{transform:scale(1.18)}80%{transform:scale(.94)}}
+@keyframes shiver{25%{transform:translateX(-1.1%)}75%{transform:translateX(1.1%)}}
+@keyframes no{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes nod{50%{transform:translateY(1%) scale(1.02,.95)}}
+@keyframes bend{35%,65%{transform:translateY(1%) rotate(-13deg) scale(1.02,.9)}}
+@keyframes cute{0%,100%{transform:none}12%{transform:scale(1.07,.92)}28%{transform:translateY(-4%) rotate(-7deg)}44%{transform:rotate(7deg)}60%{transform:translateY(-2%) rotate(-5deg)}78%{transform:rotate(3deg) scale(1.02,.98)}}
+
+/* Pip's magic glow, and the splashing stream */
+.glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff9b0 25%,rgba(255,240,120,.75) 50%,rgba(255,235,90,0) 71%)}
+.glow i{position:absolute;width:15%;aspect-ratio:1;background:#FFC93C;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:twinkle 1.4s ease-in-out infinite}
+.glow i:nth-child(1){left:2%;top:10%}.glow i:nth-child(2){right:0;top:6%;animation-delay:.4s}
+.glow i:nth-child(3){left:6%;bottom:6%;animation-delay:.8s}.glow i:nth-child(4){right:3%;bottom:8%;animation-delay:1.1s}
+.splash{position:absolute;left:0;right:0;top:50%;height:38%;border-radius:50%;background:#9AD9EA;border:.3cqw solid #fff}
+.splash i{position:absolute;bottom:60%;width:8%;aspect-ratio:.75;border-radius:60% 60% 50% 50%;background:#5FB6D6;animation:drop .8s ease-out infinite}
+.splash i:nth-child(1){left:8%}.splash i:nth-child(2){left:28%;animation-delay:.25s}
+.splash i:nth-child(3){left:64%;animation-delay:.5s}.splash i:nth-child(4){left:86%;animation-delay:.1s}
+@keyframes drop{0%{transform:none;opacity:1}60%{transform:translateY(-330%)}100%{transform:translateY(-90%);opacity:0}}
+.balloon.left,.tails path.left{opacity:0;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.actor{transition:none !important}.actor *{animation:none !important}}
+
+/* cover: the three cards wiggle too */
+.cast-chip:hover img{animation:cute .75s ease-in-out}
+.balloons .balloon,.balloons .tails path{transition:opacity .4s}
+.arriving .balloon,.arriving .tails path{opacity:0;transition:none}
+
+/* "What if...?" scenes: the colours fade, then the picture rewinds */
+.illu-box > img,.backdrop img{transition:filter 1.2s}
+.whatif > img{filter:saturate(.2) brightness(.92)}
+.whatif .balloon,.whatif .tails path{opacity:0}
+.what-tag{position:absolute;right:2%;top:3%;background:#fff;border:.4cqw solid var(--ink-line);border-radius:99px;padding:.2cqw 2cqw;
+  font-weight:800;font-size:clamp(14px,2.6cqw,30px);transform:rotate(3deg);animation:pop-out .5s ease-out;z-index:5}
+.rewind{animation:rewind .6s ease-out}
+@keyframes rewind{from{opacity:0;transform:translateX(3%)}}
+.on-dim{filter:brightness(.6) saturate(.6);animation:pulse-dim 1.6s ease-in-out infinite}
+@keyframes pulse-dim{50%{filter:brightness(1.25) saturate(1)}}
+.caption.gift{left:auto;right:1.5%;top:auto;bottom:2.5%;max-width:46%}
+.caption.waiting{visibility:hidden}
+.cert-path{font-weight:700;margin:0 0 12px}
+.cert-path:empty{display:none}
+@media (max-width:700px){.caption.gift.waiting{display:none}}
+
+/* phones: keep the "What if...?" picture in view while its text is read */
+@media (max-width:860px){
+  #screen-question .screen-body{display:flex;flex-direction:column}
+  #screen-question .illu-box{flex:none}
+  .illu-box.whatif{position:sticky;top:calc(var(--head) + 6px);z-index:6}
+  #q-feedback{scroll-margin-bottom:96px}
+}
+@media (max-width:700px){.whatif .balloons{display:none}.illu-box.whatif{top:112px}}

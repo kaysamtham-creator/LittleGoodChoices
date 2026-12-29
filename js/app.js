@@ -31,9 +31,13 @@ const askText = id => LINE(id).line
   .replace(/\s*A: .*$/,'')
   .replace(/: Red\.\.\. Blue\.\.\. Red\.\.\. Blue\.\.\./,'.');
 // Moral lines are shown and read only on the "What did we learn?" screen.
-const storyIds = p => p.story.filter(id=>id!==60);
+const storyIds = p => p.story.filter(id=>id!==60)
+  .concat(p.n===14 && App.path ? [App.path==='A'?217:218] : []); // the gift found on the chosen path
 // Plot 1 has a moral screen after page 2 and another after page 3.
 // The other plots have one after their last page.
+// The page on screen now: a story page, or the cave / garden after page 10.
+const here = () => App.side ? PATHS[App.side] : PAGE(App.page);
+const keyOf = p => p.key || p.n;
 function moralIds(n) {
   if(n===2||n===3) return PAGE(n).lesson;
   const chapter=PAGE(n).chapter;
@@ -71,7 +75,7 @@ const BALLOONS = {
   2:[[2,19,25,14,35],[38,17.5,30,34,37]],
   3:[[59,3,39,67,43],[1,21,28,18,47],[31,24,29,37,46]],
   6:[[31,22,29,60,48],[70,19,28,84,46],[59,77,34,73,70]],
-  7:[[50,29,46,82,75]], 9:[[50,30,45,81,62]], 12:[[45,30,34,45,48]],
+  7:[[50,29,46,82,75]], 9:[[53,16,45,81,62]], 12:[[45,30,34,45,48]],
   13:[[53,9,43,72,64]], 14:[[34,3,36,41,34],[70,20,29,76,62]], 16:[[12,25,34,41,52]]
 };
 const CAPTION_WIDTH = {3:54,12:62,14:30};
@@ -92,7 +96,7 @@ const GROUP = {
 function groupNow(page) {
   const g=GROUP[page];
   if(!g) return null;
-  const question=PAGE(page).kind!=='story';
+  const question=PAGE(page)?.kind!=='story';
   return question && !App.answered ? g.think : g.say;
 }
 function groupLines(page) {
@@ -132,7 +136,8 @@ function balloons(img,textEl,page,ids) {
   [...box.children].filter(el=>el.className==='balloons').forEach(el=>el.remove());
   const layer=document.createElement('div');
   layer.className='balloons';
-  const narration=ids.filter(id=>LINE(id).speaker==='Narrator');
+  const gift=ids.find(id=>id===217||id===218);
+  const narration=ids.filter(id=>LINE(id).speaker==='Narrator' && id!==gift);
   if(narration.length) {
     const caption=document.createElement('div');
     caption.className='caption';
@@ -141,6 +146,11 @@ function balloons(img,textEl,page,ids) {
     // page 2: the top is crowded, so the narrator sits on the empty ground
     if(page===2) Object.assign(caption.style,{top:'auto',bottom:'2%'});
     layer.append(caption);
+  }
+  if(gift) { // shown when the narrator gets to it
+    const note=document.createElement('div');
+    note.className='caption gift waiting'; note.lineId=gift; note.textContent=shown(gift);
+    layer.append(note);
   }
   const tails=document.createElementNS?.(SVG,'svg');
   tails?.setAttribute('class','tails');
@@ -188,6 +198,11 @@ function balloons(img,textEl,page,ids) {
 }
 // Balloons are always on the picture; each one glows while its voice plays.
 function followVoice(event) {
+  document.querySelectorAll?.('.caption.gift').forEach(c=>{
+    if(event.id===c.lineId) c.classList.remove('waiting');
+    if(event.queue) c.reading=event.queue.includes(c.lineId);
+    else if(event.end&&c.reading) c.classList.remove('waiting');
+  });
   document.querySelectorAll?.('.balloons .balloon').forEach(b=>{
     const set=(name,on)=>{ b.classList.toggle(name,on); b.tail?.classList.toggle(name,on); };
     set('talking',!!event.id && event.id===b.lineId);
@@ -234,29 +249,38 @@ function showCover() {
   App.page=0; App.chapter=1;
   Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(COVER_BGM);
   show('cover');
+  Scene.show($('cover-img'),'cover');
   confetti();
 }
 function goToPage(n,back=false,prefix=[]) {
   const p=PAGE(n);
   if(!p) return;
   $('confetti-layer').replaceChildren();
-  App.page=n; App.chapter=p.chapter; App.answered=false;
+  App.page=n; App.chapter=p.chapter; App.answered=false; App.side=null;
+  if(n===1) App.path=null;
   Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(CHAPTERS[p.chapter-1].bgm);
   clearTargets();
   if(p.kind==='story') renderStory(p,prefix);
   else renderQuestion(p,prefix);
   if(back) Sound.sfx(ui('UI_04_SFX_Page_Turn_Back.mp3'));
 }
+// After page 10: the cave or the garden, whichever the reader chose.
+function goToPath(back=false) {
+  App.page=10; App.answered=false; App.side=App.path;
+  Sound.stopLines(); Sound.stopSfx(); clearTargets();
+  if(back) Sound.playBgm(CHAPTERS[3].bgm);
+  renderQuestion(here(),[]);
+}
 function heading(p,question) {
   const ch=CHAPTERS[p.chapter-1];
   $(question?'q-title':'story-title').textContent=ch.title;
-  $(question?'q-desc':'story-desc').textContent='Page '+p.n+' of 16';
+  $(question?'q-desc':'story-desc').textContent='Page '+p.n+' of 16'+(p.name?' - '+p.name:'');
   $(question?'q-chapter-label':'chapter-label').textContent='Plot '+p.chapter+' of 6';
   dots($(question?'q-chapter-dots':'chapter-dots'),p.chapter);
 }
 function renderStory(p,prefix) {
   show('story'); heading(p,false);
-  $('story-img').src=p.img;
+  Scene.show($('story-img'),p.n);
   const ids=storyIds(p);
   balloons('story-img',$('story-text'),p.n,ids);
   $('story-text').classList.toggle('centred',ids.every(id=>LINE(id).speaker==='Narrator'));
@@ -269,13 +293,13 @@ function renderStory(p,prefix) {
 }
 function renderQuestion(p,prefix) {
   show('question'); heading(p,true);
-  $('q-img').src=p.img;
-  balloons('q-img',$('q-context'),p.n,storyIds(p));
+  Scene.show($('q-img'),keyOf(p));
+  balloons('q-img',$('q-context'),keyOf(p),storyIds(p));
   $('q-question').textContent=askText(p.quiz.q);
   $('q-feedback').replaceChildren();
   const body=$('q-body'); body.replaceChildren();
   const cont=$('btn-q-continue');
-  cont.disabled=true; cont.textContent=p.kind==='spot'?'Find 3 things first':'Pick one first';
+  cont.disabled=true; cont.textContent=p.kind==='spot'?p.spot.prompt||'Find 3 things first':'Pick one first';
   if(p.kind==='spot') buildSpot(p,body);
   else if(p.kind==='puzzle') buildPuzzle(p,body);
   else buildChoices(p,body);
@@ -286,27 +310,31 @@ function renderQuestion(p,prefix) {
 }
 function feedback(ids,playIds=ids) {
   if(App.answered) { // the friends' shout follows the narrator's reply
-    const shout=groupLines(App.page);
+    const shout=groupLines(keyOf(here()));
     ids=ids.concat(shout); playIds=playIds.concat(shout);
   }
   // Narrator replies stay in the card; characters answer from the picture.
   const said=ids.filter(id=>id!==3); // line 3 is a voice cheer only
   const talk=said.filter(id=>LINE(id).speaker!=='Narrator');
   putLines($('q-feedback'),said.filter(id=>LINE(id).speaker==='Narrator'));
-  if(talk.length || App.answered) balloons('q-img',$('q-context'),App.page,storyIds(PAGE(App.page)).concat(talk));
+  if(talk.length || App.answered) balloons('q-img',$('q-context'),keyOf(here()),storyIds(here()).concat(talk));
   fitText();
   $('q-feedback').scrollIntoView?.({block:'nearest'});
   play(playIds);
 }
-function wrong(p) {
+function wrong(p,letter) {
   Sound.sfx(ui('UI_09_SFX_Quiz_Wrong_Boing.mp3'));
-  feedback([p.quiz.wrong || 2]);
+  const next=p.quiz.whatIf?.[letter];
+  if(next) Scene.whatIf(letter); else Scene.answer(false); // show what would happen, then rewind
+  feedback((next?[next]:[]).concat(p.quiz.wrong || 2));
 }
 function finishQuestion(p,branchIndex=null) {
   if(App.answered) return;
   App.answered=true;
   const q=p.quiz;
   App.branchIndex=branchIndex;
+  if(q.branches) App.path='AB'[branchIndex];
+  Scene.answer(true,branchIndex);
   if(q.branches) feedback([q.branches[branchIndex]]);
   else {
     Sound.sfx(ui('UI_08_SFX_Quiz_Correct_Chime.mp3'));
@@ -320,7 +348,7 @@ function finishQuestion(p,branchIndex=null) {
   award(q.value);
   const cont=$('btn-q-continue');
   cont.disabled=false;
-  cont.textContent=p.n===App.PAGE_LAST[p.chapter]?'What did we learn? →':'Continue →';
+  cont.textContent=q.branches?'Go there! →':p.n===App.PAGE_LAST[p.chapter]?'What did we learn? →':'Continue →';
   document.querySelectorAll('#q-body button, .garden-target').forEach(b=>b.disabled=true);
 }
 function buildChoices(p,body) {
@@ -339,7 +367,7 @@ function buildChoices(p,body) {
         list.querySelectorAll('button').forEach(x=>{ if(x!==b) x.classList.add('dimmed'); });
         b.classList.add('chosen');
         finishQuestion(p,i);
-      } else wrong(p);
+      } else wrong(p,letter);
     });
     list.append(b);
   });
@@ -357,11 +385,11 @@ function buildSpot(p,body) {
     const b=document.createElement('button');
     b.className='garden-target';
     b.style.left=target.x+'%'; b.style.top=target.y+'%';
-    b.setAttribute('aria-label','Garden rubbish '+(i+1));
+    b.setAttribute('aria-label',(p.spot.label||'Garden rubbish')+' '+(i+1));
     b.addEventListener('click',e=>{
       e.stopPropagation();
       if(found.has(i)||App.answered) return;
-      found.add(i); b.classList.add('found'); b.disabled=true;
+      found.add(i); Scene.found(i); b.classList.add('found'); b.disabled=true;
       Sound.sfx(p.spot.findSfx);
       if(found.size===p.spot.targets.length) finishQuestion(p);
     });
@@ -397,14 +425,14 @@ function buildPuzzle(p,body) {
 function showMoral(n) {
   const ids=moralIds(n);
   show('moral');
-  $('moral-img').src=PAGE(n).img;
+  Scene.show($('moral-img'),n,true); // the picture as the page ended
   $('moral-text').textContent=ids.map(shown).join('\n');
   $('btn-moral-next').textContent=n<16?'Keep reading →':'See my certificate →';
   Sound.stopLines(); Sound.stopSfx(); Sound.sfx(ui('UI_03_SFX_Page_Turn_Next.mp3'));
   play(ids,400);
 }
 function showFinale() {
-  show('finale'); Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(COVER_BGM);
+  show('finale'); Scene.stop(); Sound.stopLines(); Sound.stopSfx(); Sound.playBgm(COVER_BGM);
   $('cert-stars').replaceChildren();
   Object.entries(VALUES).forEach(([key,v])=>{
     const s=document.createElement('span'); s.className='cs'+(App.values.has(key)?'':' locked');
@@ -412,6 +440,8 @@ function showFinale() {
   });
   const name=($('hero-name').value||'').trim();
   $('cert-title').textContent=name?name+', Rainbowville Hero!':'Rainbowville Hero!';
+  const found=PATHS[App.path];
+  $('cert-path').textContent=found?'You explored '+found.name+' and found '+found.keepsake+'!':'';
   $('cert-quote').textContent=LINE(60).line;
   confetti();
 }
@@ -427,16 +457,16 @@ function confetti() {
   setTimeout(()=>layer.replaceChildren(),6000);
 }
 function currentRead() {
-  const p=PAGE(App.page);
+  const p=here();
   if(!p) return;
   if(Sound.toggle()) return; // pause or resume; otherwise replay the page
   if(!$('screen-moral').classList.contains('hidden')) { play(moralIds(App.page),0,null,true); return; }
   const ids=p.kind==='story'?storyIds(p):storyIds(p).concat([p.quiz.q]);
   if(p.kind!=='story' && App.answered) {
     const result=p.quiz.branches?[p.quiz.branches[App.branchIndex]]:[3].concat(p.quiz.success||[]);
-    ids.push(...result,...groupLines(App.page));
+    ids.push(...result,...groupLines(keyOf(p)));
   }
-  if(p.kind==='story') ids.push(...groupLines(App.page));
+  if(p.kind==='story') { ids.push(...groupLines(App.page)); Scene.show($('story-img'),p.n); }
   play(ids,0,null,true);
 }
 function bindUI() {
@@ -445,18 +475,21 @@ function bindUI() {
   $('hero-name').onkeydown=e=>{if(e.key==='Enter') $('btn-start').click();};
   const players=['btn-readto','btn-q-readto','btn-m-readto'].map($);
   players.forEach(b=>b.onclick=currentRead);
-  Sound.onLine?.(followVoice);
+  Sound.onLine?.(event=>{followVoice(event);Scene.voice(event);});
   Sound.onState(playing=>players.forEach(b=>{
     b.textContent=playing?'❚❚':'▶';
     b.setAttribute('aria-label',playing?'Pause':'Play');
     b.title=playing?'Pause':'Play';
   }));
   $('btn-story-back').onclick=$('btn-q-back').onclick=()=>{
-    if(App.page>1) goToPage(App.page-1,true); else showCover();
+    if(App.side) goToPage(10,true);
+    else if(App.page===11&&App.path) goToPath(true);
+    else if(App.page>1) goToPage(App.page-1,true); else showCover();
   };
   $('btn-story-next').onclick=$('btn-q-continue').onclick=()=>{
     if(!$('screen-question').classList.contains('hidden')&&!App.answered) return;
-    if(moralIds(App.page).length) showMoral(App.page);
+    if(App.page===10&&!App.side) goToPath();
+    else if(moralIds(App.page).length) showMoral(App.page);
     else goToPage(App.page+1);
   };
   $('btn-moral-back').onclick=()=>goToPage(App.page,true);
