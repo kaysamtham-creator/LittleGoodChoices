@@ -1,7 +1,6 @@
 // Recorded voice for each script line ID. Lines not listed use browser speech.
 // (Line 55 has been removed from the story.)
-// Lines 201-218 are new and have no recording yet, so the browser reads them aloud.
-// To add one, save the mp3 and add a row here, for example:  201: 'assets/audio/.../L201.mp3',
+// Lines 201-218 (what-if scenes, cave, garden and gifts) use a computer-made narrator voice.
 const RECORDINGS = {
   '101':'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page04_05_VOICE_Mia_Leo_Oh_Wow.mp3',
   '102':'assets/audio/Plot_3_Discovering_the_Clues/03_Voice_Lines/Page08_05_VOICE_All_We_Did_It.mp3',
@@ -68,4 +67,20 @@ const RECORDINGS = {
   60: 'assets/audio/Plot_6_The_Happy_Ending/03_Voice_Lines/Page16_04_VOICE_Narrator_Final_Moral_Message.mp3',
   61: 'assets/audio/Plot_6_The_Happy_Ending/03_Voice_Lines/Page16_05_VOICE_Narrator_Q8_Moral_Reflection.mp3',
   62: 'assets/audio/Plot_6_The_Happy_Ending/03_Voice_Lines/Page16_06_VOICE_Narrator_Q8_Finale_Congrats.mp3',
+  201: 'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page05_07_VOICE_Narrator_Q1_What_If_Ignore_Pip.mp3',
+  202: 'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page05_08_VOICE_Narrator_Q1_What_If_Laugh_At_Pip.mp3',
+  203: 'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page06_08_VOICE_Narrator_Q2_What_If_Mia_Alone.mp3',
+  204: 'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page06_09_VOICE_Narrator_Q2_What_If_Give_Up.mp3',
+  205: 'assets/audio/Plot_3_Discovering_the_Clues/03_Voice_Lines/Page09_06_VOICE_Narrator_Q4_What_If_Mayor.mp3',
+  206: 'assets/audio/Plot_3_Discovering_the_Clues/03_Voice_Lines/Page09_07_VOICE_Narrator_Q4_What_If_Fish.mp3',
+  207: 'assets/audio/Plot_5_The_Truth_Revealed/03_Voice_Lines/Page13_04_VOICE_Narrator_Q7_What_If_Blame_Lumi.mp3',
+  208: 'assets/audio/Plot_5_The_Truth_Revealed/03_Voice_Lines/Page13_05_VOICE_Narrator_Q7_What_If_Leave_Lumi.mp3',
+  211: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_07_VOICE_Narrator_Cave_Intro.mp3',
+  212: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_08_VOICE_Narrator_Cave_Tap_Crystals.mp3',
+  213: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_09_VOICE_Narrator_Cave_Glows.mp3',
+  214: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_10_VOICE_Narrator_Garden_Intro.mp3',
+  215: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_11_VOICE_Narrator_Garden_Tap_Flowers.mp3',
+  216: 'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_12_VOICE_Narrator_Garden_Blooms.mp3',
+  217: 'assets/audio/Plot_5_The_Truth_Revealed/03_Voice_Lines/Page14_06_VOICE_Narrator_Gift_Crystal_Light.mp3',
+  218: 'assets/audio/Plot_5_The_Truth_Revealed/03_Voice_Lines/Page14_07_VOICE_Narrator_Gift_Magic_Flower.mp3',
 };
