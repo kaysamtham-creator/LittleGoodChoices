@@ -1,6 +1,10 @@
 // Recorded voice for each script line ID. Lines not listed use browser speech.
 // (Line 55 has been removed from the story.)
 const RECORDINGS = {
+  '101':'assets/audio/Plot_2_The_Adventure_Begins/03_Voice_Lines/Page04_05_VOICE_Mia_Leo_Oh_Wow.mp3',
+  '102':'assets/audio/Plot_3_Discovering_the_Clues/03_Voice_Lines/Page08_05_VOICE_All_We_Did_It.mp3',
+  '103':'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page10_06_VOICE_Mia_Leo_Lets_Go.mp3',
+  '104':'assets/audio/Plot_4_Interactive_Exploration/03_Voice_Lines/Page11_06_VOICE_Mia_Leo_Great_Job.mp3',
   1: 'assets/audio/Global_UI_Controls/03_Voice_Lines/UI_14_VOICE_Narrator_Tap_Start.mp3',
   2: 'assets/audio/Global_UI_Controls/03_Voice_Lines/UI_15_VOICE_Narrator_Try_Again.mp3',
   3: 'assets/audio/Global_UI_Controls/03_Voice_Lines/UI_16_VOICE_Narrator_Great_Job.mp3',

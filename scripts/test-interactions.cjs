@@ -71,7 +71,7 @@ for(const branch of ['A','B']){
  assert.equal(get('screen-finale').classList.contains('hidden'),false);
  click('btn-home');
 }
-assert.equal(new Set(played.flat()).size,61,'All script lines must be played across both paths');
+assert.equal(new Set(played.flat().filter(l=>(l.id??l)<100)).size,61,'All script lines must be played across both paths');
 console.log('Interaction handler tests passed for paths A and B, all quizzes, Q1 feedback and fallback.');
 
 

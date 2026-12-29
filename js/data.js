@@ -746,16 +746,13 @@ const PAGES = [
       }
     ],
     "story": [
-      21,
-      22,
-      23,
-      24
+      21
     ],
     "lesson": [],
     "quiz": {
       "q": 25,
       "success": [
-        26
+        22, 23, 24, 26
       ],
       "labels": [
         "Work together!",
@@ -1269,4 +1266,11 @@ const PAGES = [
   }
 ];
 const PAGE = n => PAGES.find(p => p.n === n);
-const LINE = id => SCRIPT_LINES.find(l => l.id === id);
+// Short shouts said together. They are extra to the script, so they have their own list.
+const EXTRA_LINES = [
+  { id: 101, speaker: 'Mia & Leo', line: 'Oh wow!' },
+  { id: 102, speaker: 'Mia, Leo & Pip', line: 'We did it!' },
+  { id: 103, speaker: 'Mia & Leo', line: "Let's go!" },
+  { id: 104, speaker: 'Mia & Leo', line: 'Great job!' }
+];
+const LINE = id => SCRIPT_LINES.find(l => l.id === id) || EXTRA_LINES.find(l => l.id === id);

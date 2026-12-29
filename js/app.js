@@ -67,13 +67,38 @@ function putLines(el,ids) {
 // Balloon layout for each page, in % of the picture, in speaking order:
 // [left, top, width, tailTipX, tailTipY]. Change these numbers to move a balloon.
 const BALLOONS = {
-  2:[[2,19,25,14,35],[36,18,30,34,34]],
+  5:[[40,24,36,64,54]],
+  2:[[2,19,25,14,35],[38,17.5,30,34,37]],
   3:[[59,3,39,67,43],[1,21,28,18,47],[31,24,29,37,46]],
   6:[[31,22,29,60,48],[70,19,28,84,46],[59,77,34,73,70]],
   7:[[50,29,46,82,75]], 9:[[50,30,45,81,62]], 12:[[45,30,34,45,48]],
   13:[[53,9,43,72,64]], 14:[[34,3,36,41,34],[70,20,29,76,62]], 16:[[12,25,34,41,52]]
 };
 const CAPTION_WIDTH = {3:54,12:62,14:30};
+// Balloons shared by several friends: [left, top, width] and one tail tip per friend.
+// "think" shows before the answer (no voice). "say" has a voice; on question
+// pages it appears after the right answer.
+const GROUP = {
+  4:{say:{id:101,box:[60,40,20],tips:[[67,60],[76,57]]}},
+  5:{think:{text:'What should we do?',box:[68,43,27],tips:[[83,63],[93,66]]}},
+  8:{think:{text:"Let's find it together!",box:[58,85,32],tips:[[68,77],[78,70],[84,82]]},
+     say:{id:102,box:[62,85,24],tips:[[68,77],[78,70],[84,82]]}},
+  10:{think:{text:'Which path should we choose?',box:[34,37,32],tips:[[43,56],[57,57]]},
+      say:{id:103,box:[40,40,20],tips:[[43,56],[57,57]]}},
+  11:{think:{text:'Which colour crystal should we choose?',box:[34,33,33],tips:[[31,48],[73,51]]},
+      say:{id:104,box:[40,36,21],tips:[[31,48],[73,51]]}}
+};
+// The group balloon to draw right now, and the group voice lines to play.
+function groupNow(page) {
+  const g=GROUP[page];
+  if(!g) return null;
+  const question=PAGE(page).kind!=='story';
+  return question && !App.answered ? g.think : g.say;
+}
+function groupLines(page) {
+  const g=groupNow(page);
+  return g?.id ? [g.id] : [];
+}
 const SVG='http://www.w3.org/2000/svg';
 // Draws each tail from the edge of its balloon to the speaker.
 function drawTails(layer) {
@@ -81,14 +106,21 @@ function drawTails(layer) {
   [...layer.children].filter(el=>el.tip).forEach(b=>{
     const L=b.offsetLeft, T=b.offsetTop, w=b.offsetWidth, h=b.offsetHeight;
     if(!w||!h) return;
-    const tx=b.tip[0]*W/100, ty=b.tip[1]*H/100;
+    b.tail.setAttribute('d',(b.tips||[b.tip]).map(tip=>{
+    const tx=tip[0]*W/100, ty=tip[1]*H/100;
     // join the tail to the flat part of the bottom (or top) edge, over the border
     const round=Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius)||0, w/2, h/2);
     const half=Math.min(Math.max(8,W*.012), (w-2*round)/2);
     const mid=L+w/2+(tx-L-w/2)*.6;
     const x=Math.min(Math.max(mid,L+round+half), L+w-round-half);
     const y=ty>T+h/2 ? T+h-2.5 : T+2.5;
-    b.tail.setAttribute('d',`M${x-half},${y} L${tx},${ty} L${x+half},${y}`);
+    if(b.thought) // thinking: three small bubbles instead of a pointed tail
+      return [[.25,.009],[.55,.007],[.82,.005]].map(([t,size])=>{
+        const r=W*size, cx=x+(tx-x)*t, cy=y+(ty-y)*t;
+        return `M${cx-r},${cy} a${r},${r} 0 1,0 ${2*r},0 a${r},${r} 0 1,0 ${-2*r},0 Z`;
+      }).join(' ');
+    return `M${x-half},${y} L${tx},${ty} L${x+half},${y}`;
+    }).join(' '));
   });
 }
 // Everything goes on the picture: narrator lines in a square corner caption,
@@ -106,17 +138,20 @@ function balloons(img,textEl,page,ids) {
     caption.className='caption';
     caption.style.maxWidth=(CAPTION_WIDTH[page]||55)+'%';
     caption.textContent=narration.map(shown).join(' ');
+    // page 2: the top is crowded, so the narrator sits on the empty ground
+    if(page===2) Object.assign(caption.style,{top:'auto',bottom:'2%'});
     layer.append(caption);
   }
   const tails=document.createElementNS?.(SVG,'svg');
   tails?.setAttribute('class','tails');
-  ids.filter(id=>LINE(id).speaker!=='Narrator').forEach((id,i)=>{
+  ids.filter(id=>id<100 && LINE(id).speaker!=='Narrator').forEach((id,i)=>{
     const [x,y,w,tx,ty]=BALLOONS[page]?.[i] ?? [50,20+i*20,40,50,60];
     const b=document.createElement('div'), name=document.createElement('strong');
     b.className='balloon';
     b.lineId=id;
     b.style.transformOrigin=ty>y?'50% 100%':'50% 0';
     Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%'});
+    name.className='who';
     name.textContent=LINE(id).speaker+': ';
     b.append(name,document.createTextNode(shown(id)));
     layer.append(b);
@@ -126,6 +161,24 @@ function balloons(img,textEl,page,ids) {
       tails.append(b.tail);
     }
   });
+  const group=groupNow(page);
+  if(group) {
+    const [x,y,w]=group.box;
+    const b=document.createElement('div'), name=document.createElement('strong');
+    b.className='balloon group'+(group.id?'':' thought');
+    b.lineId=group.id;
+    b.thought=!group.id;
+    Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%'});
+    name.className='who';
+    name.textContent=(group.id?LINE(group.id).speaker:'Thinking')+': ';
+    b.append(name,document.createTextNode(group.id?LINE(group.id).line:group.text));
+    layer.append(b);
+    if(tails) {
+      b.tips=group.tips; b.tip=group.tips[0];
+      b.tail=document.createElementNS(SVG,'path');
+      tails.append(b.tail);
+    }
+  }
   if(tails) layer.append(tails);
   box.append(layer);
   if(typeof ResizeObserver!=='undefined') {
@@ -133,15 +186,11 @@ function balloons(img,textEl,page,ids) {
     [layer,...layer.children].forEach(el=>watch.observe(el));
   }
 }
-// Balloons pop up as each character starts talking, and glow while they speak.
-// When the voice ends or stops, every balloon shows.
+// Balloons are always on the picture; each one glows while its voice plays.
 function followVoice(event) {
   document.querySelectorAll?.('.balloons .balloon').forEach(b=>{
     const set=(name,on)=>{ b.classList.toggle(name,on); b.tail?.classList.toggle(name,on); };
-    if(event.queue) set('waiting',event.queue.includes(b.lineId));
-    if(event.id===b.lineId) set('waiting',false);
-    if(event.end) set('waiting',false);
-    set('talking',event.id===b.lineId);
+    set('talking',!!event.id && event.id===b.lineId);
   });
 }
 function fitText() {
@@ -216,7 +265,7 @@ function renderStory(p,prefix) {
   if(p.sfx && p.sfxLine==null) Sound.sfx(p.sfx);
   else if(!p.sfx) Sound.sfx(ui('UI_03_SFX_Page_Turn_Next.mp3'));
   const triggers=p.sfxLine!=null?[{at:prefix.length+p.sfxLine,files:p.sfx}]:null;
-  play(prefix.concat(ids),250,triggers);
+  play(prefix.concat(ids,groupLines(p.n)),250,triggers);
 }
 function renderQuestion(p,prefix) {
   show('question'); heading(p,true);
@@ -236,7 +285,15 @@ function renderQuestion(p,prefix) {
   play(prefix.concat(storyIds(p),[p.quiz.q]),450);
 }
 function feedback(ids,playIds=ids) {
-  putLines($('q-feedback'),ids.filter(id=>id!==3)); // line 3 is a voice cheer only
+  if(App.answered) { // the friends' shout follows the narrator's reply
+    const shout=groupLines(App.page);
+    ids=ids.concat(shout); playIds=playIds.concat(shout);
+  }
+  // Narrator replies stay in the card; characters answer from the picture.
+  const said=ids.filter(id=>id!==3); // line 3 is a voice cheer only
+  const talk=said.filter(id=>LINE(id).speaker!=='Narrator');
+  putLines($('q-feedback'),said.filter(id=>LINE(id).speaker==='Narrator'));
+  if(talk.length || App.answered) balloons('q-img',$('q-context'),App.page,storyIds(PAGE(App.page)).concat(talk));
   fitText();
   $('q-feedback').scrollIntoView?.({block:'nearest'});
   play(playIds);
@@ -377,8 +434,9 @@ function currentRead() {
   const ids=p.kind==='story'?storyIds(p):storyIds(p).concat([p.quiz.q]);
   if(p.kind!=='story' && App.answered) {
     const result=p.quiz.branches?[p.quiz.branches[App.branchIndex]]:[3].concat(p.quiz.success||[]);
-    ids.push(...result);
+    ids.push(...result,...groupLines(App.page));
   }
+  if(p.kind==='story') ids.push(...groupLines(App.page));
   play(ids,0,null,true);
 }
 function bindUI() {

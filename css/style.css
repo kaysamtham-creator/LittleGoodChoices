@@ -425,3 +425,44 @@ button{font-family:inherit;cursor:pointer}
 .tails path.talking{stroke:#E68A00;stroke-width:4}
 @keyframes talk-pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#screen-story .balloon.talking,#screen-question .balloon.talking{animation:none}}
+
+/* balloons: the tail shows who is talking, so no names (phones keep them) */
+.balloon .who{display:none}
+@media (max-width:700px){.balloon .who{display:inline}}
+
+/* story buttons: play / pause exactly in the middle, Back and Next beside it */
+#screen-story .card{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+#screen-story .card>.play-btn{grid-column:2;grid-row:1;justify-self:center}
+#btn-story-back{grid-column:1;grid-row:1;justify-self:end}
+#btn-story-next{grid-column:3;grid-row:1;justify-self:start}
+
+/* play / pause has its own colour */
+.chip-btn.play-btn{background:#8E5BC4;border-color:#8E5BC4}
+
+/* "What did we learn?" in the same comic style (colours unchanged) */
+.panel-moral{border:4px solid var(--ink-line);box-shadow:8px 8px 0 var(--ink-line);
+  background-image:radial-gradient(rgba(34,34,50,.12) 1.5px,transparent 1.6px);background-size:12px 12px}
+.panel-moral .moral-text{border:4px solid var(--ink-line);border-radius:6px;box-shadow:4px 4px 0 var(--ink-line)}
+
+/* shorter laptop screens: smaller text so nothing needs scrolling */
+@media (min-width:861px) and (max-height:700px){
+  #screen-question .q-text,#screen-question h3{font-size:1.1rem;margin:4px 0}
+  #screen-question .opt-list{gap:5px}
+  #screen-question .opt-list button{font-size:.95rem;padding-top:6px;padding-bottom:6px;min-height:0}
+  #screen-question .card .script-line{font-size:.95rem;padding:5px 9px}
+  #screen-question .play-btn{width:36px;height:36px;font-size:.9rem}
+  .balloon{font-size:clamp(13px,1.9cqw,27px)}
+}
+
+/* bigger narrator text */
+.balloons .caption{font-size:clamp(15px,2.05cqw,25px)}
+.card .script-line:not(.bubble){font-size:1.22rem;line-height:1.4}
+@media (min-width:861px) and (max-height:700px){
+  #screen-question .card .script-line:not(.bubble){font-size:1rem}
+}
+@media (max-width:700px){.balloons .caption{font-size:17px}}
+
+/* thinking balloons: a soft cloud with little bubbles */
+.balloon.thought{border-style:dashed;border-radius:999px;background:#F4F8FF;font-style:italic;padding-left:1.8cqw;padding-right:1.8cqw}
+.tails path{fill-rule:nonzero}
+@media (max-width:700px){.balloon.thought{border-radius:22px}}
